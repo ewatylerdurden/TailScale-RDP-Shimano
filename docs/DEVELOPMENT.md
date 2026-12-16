@@ -1,6 +1,6 @@
 # Development, Packaging & Testing
 
-> These are the original TailRemote development notes. Use the [Shimano build instructions](../README.md#build-from-source) for this repository. Do not use the upstream installer or release scripts for Shimano.
+> These are the original TailRemote development notes. For Shimano, see the [Windows script](../scripts/Build-Shimano.ps1) and [macOS workflow](../.github/workflows/shimano-macos.yml). Do not use the upstream installer or release scripts for Shimano.
 
 This document covers building TailRemote from source, signing/notarizing macOS releases, and running end-to-end tests.
 

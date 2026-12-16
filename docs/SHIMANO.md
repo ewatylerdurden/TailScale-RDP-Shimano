@@ -1,12 +1,12 @@
 # Shimano verification
 
-The native builds and the standalone mockup have separate controls. Use the [Shimano instructions](../README.md) to build the host. The five mockup layouts and local favorites use simulated state. No browser preference grants host access.
+Use the [Windows or Mac download](../README.md) to test the host. The standalone mockup uses simulated state. No browser preference grants host access.
 
 ## Local checks
 
 - Open the [MacBook browser check](Shimano-MacBook_17-12_0010.html) locally. Test the positive and unknown codec results. Show the test screen, pause and restart the dot, and return with Escape. With reduced motion enabled the dot starts paused. Confirm no requests leave the page unless a help link is opened.
 
-- Run `pwsh -NoProfile -File scripts/Verify-Project.ps1` with Node.js 22.14 or newer and PowerShell 7.6. For the Swift build and native tests, use the macOS section in the README.
+- Run `pwsh -NoProfile -File scripts/Verify-Project.ps1` with Node.js 22.14 or newer and PowerShell 7.6. For the Swift build and native tests, see the [macOS workflow](../.github/workflows/shimano-macos.yml).
 - On Windows, the build script also runs `test_input.exe` and the offline controls smoke test. Inspect `TailRemote.exe --panel-preview` and `TailRemote.exe --controls-preview` offline. Check for the same skyline in both windows, the Demo badge in the main window and two switches initially off in the guest window. Close the previews and verify the host is unaffected.
 - On macOS check the app identity and signature using `codesign --verify --deep --strict "macos/.build/TailScale RDP Shimano.app"`. Ad hoc signing is for local testing.
 - Check that **Samen** shows two Night City windows sharing the same simulation by default. To compare designs, download the [HTML demo](Shimano-Neon_16-12_2313.html) and open it in a browser. Deny network requests while testing. Check both panes, narrow windows, keyboard focus, reduced motion and reconnect after timeout.

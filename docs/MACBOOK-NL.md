@@ -1,6 +1,6 @@
 # Vanaf een MacBook meekijken op Windows
 
-De Windows-pc deelt het scherm. De gast opent Shimano op de MacBook in Safari of Chrome. De [macOS-app](../README.md#macos) is alleen nodig als je het scherm van de Mac zelf wilt delen.
+De Windows-pc deelt het scherm. De gast opent Shimano op de MacBook in Safari of Chrome. De [macOS-app](https://github.com/ewatylerdurden/TailScale-RDP-Shimano/releases/download/v2.2.0-shimano.1/TailScale-RDP-Shimano-macOS-arm64.zip) is alleen nodig als je het scherm van de Mac zelf wilt delen.
 
 **Let op voor je begint.** Zodra de gast netwerktoegang heeft, kan die mogelijk direct meekijken en tussen schermen wisselen. Sluit privévensters op **alle** schermen en zet meldingen stil. Ook geluid kan meekomen. De timer en de goedkeuringsknop uit de demo werken nog niet in de app.
 

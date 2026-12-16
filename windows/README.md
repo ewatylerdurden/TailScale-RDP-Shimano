@@ -1,6 +1,6 @@
 # Windows host
 
-> **Shimano** · Use the [portable build instructions](../README.md#windows). The legacy installer, Remote Unlock and upstream releases below apply only to TailRemote.
+> **Shimano** · [Download the portable Windows ZIP](https://github.com/ewatylerdurden/TailScale-RDP-Shimano/releases/download/v2.2.0-shimano.1/TailScale-RDP-Shimano-Windows_17-12_0014.zip) or see the [Quick start](../README.md#quick-start). The legacy installer, Remote Unlock and upstream releases below apply only to TailRemote.
 
 ## Original Windows notes
 
