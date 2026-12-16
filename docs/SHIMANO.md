@@ -8,7 +8,7 @@ Use the [Windows or Mac download](../README.md) to test the host. The standalone
 
 - Run `pwsh -NoProfile -File scripts/Verify-Project.ps1` with Node.js 22.14 or newer and PowerShell 7.6. For the Swift build and native tests, see the [macOS workflow](../.github/workflows/shimano-macos.yml).
 - On Windows, the build script also runs `test_input.exe` and the offline controls smoke test. Inspect `TailRemote.exe --panel-preview` and `TailRemote.exe --controls-preview` offline. Check for the same skyline in both windows, the Demo badge in the main window and two switches initially off in the guest window. Close the previews and verify the host is unaffected.
-- On macOS check the app identity and signature using `codesign --verify --deep --strict "macos/.build/TailScale RDP Shimano.app"`. Ad hoc signing is for local testing.
+- On macOS run `bash macos/verify-shimano-dmg.sh TailScale-RDP-Shimano-macOS-arm64.dmg`. It checks the disk image, Applications shortcut, executable and signature of a temporary copy after ejecting the volume. To test the latest public DMG on a GitHub Mac runner, supply its published SHA-256 in the workflow's optional field. The app uses ad hoc signing and has no Apple notarization. Test first launch separately on a Mac.
 - Check that **Samen** shows two Night City windows sharing the same simulation by default. To compare designs, download the [HTML demo](Shimano-Neon_16-12_2313.html) and open it in a browser. Deny network requests while testing. Check both panes, narrow windows, keyboard focus, reduced motion and reconnect after timeout.
 
 ## Acceptance on two trusted devices

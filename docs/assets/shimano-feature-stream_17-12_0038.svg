@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="380" height="210" viewBox="0 0 380 210" role="img" aria-labelledby="title description">
+  <title id="title">Tune the stream</title>
+  <desc id="description">Use Data Saver to reduce bandwidth. See frame rate and latency in Stats HUD.</desc>
+  <defs>
+    <radialGradient id="light" cx="52%" cy="20%" r="66%">
+      <stop stop-color="#103b42"/>
+      <stop offset="1" stop-color="#0e1023"/>
+    </radialGradient>
+    <linearGradient id="neon" x2="1" y2=".6">
+      <stop stop-color="#5af0ce"/>
+      <stop offset="1" stop-color="#53b9ff"/>
+    </linearGradient>
+    <linearGradient id="wash" x2="0" y2="1">
+      <stop stop-color="#5af0ce" stop-opacity=".42"/>
+      <stop offset="1" stop-color="#53b9ff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="378" height="208" rx="17" fill="url(#light)" stroke="#343750" stroke-width="1.5"/>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <rect x="72" y="15" width="236" height="93" rx="11" stroke="#407a84" stroke-width="1.7" fill="#13192e"/>
+    <g font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" text-anchor="middle">
+      <text x="134" y="39" fill="#c6d5f3">Maxxing</text>
+      <rect x="190" y="22" width="110" height="25" rx="7" fill="#184347"/>
+      <text x="245" y="39" fill="#5af0ce">Data Saver</text>
+    </g>
+    <path d="M85 62h210M85 78h210M85 94h210M125 54v43m44-43v43m44-43v43m44-43v43" stroke="#29324b"/>
+    <path d="m85 85 23-8 16 6 21-16 21 9 23-18 17 12 16-5 24 20 23-7 26 1v18H85Z" fill="url(#wash)"/>
+    <path d="m85 85 23-8 16 6 21-16 21 9 23-18 17 12 16-5 24 20 23-7 26 1" stroke="url(#neon)" stroke-width="2.6" fill="none"/>
+    <circle cx="246" cy="85" r="4" fill="#13192e" stroke="#64def7" stroke-width="2.2"/>
+  </g>
+  <g font-family="Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="23" y="140" fill="#5af0ce" font-size="21" font-weight="700">Tune the stream</text>
+    <text x="23" y="165" fill="#e1e6fa" font-size="15">Use Data Saver to reduce bandwidth.</text>
+    <text x="23" y="186" fill="#e1e6fa" font-size="15">See frame rate and latency in Stats HUD.</text>
+  </g>
+</svg>

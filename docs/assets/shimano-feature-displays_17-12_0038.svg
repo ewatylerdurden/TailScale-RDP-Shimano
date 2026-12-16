@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="380" height="210" viewBox="0 0 380 210" role="img" aria-labelledby="title description">
+  <title id="title">Switch screens</title>
+  <desc id="description">Choose which monitor to view and toggle sound in the browser toolbar.</desc>
+  <defs>
+    <radialGradient id="light" cx="52%" cy="20%" r="66%">
+      <stop stop-color="#302c6a"/>
+      <stop offset="1" stop-color="#0e1023"/>
+    </radialGradient>
+    <linearGradient id="neon" x2="1" y2=".6">
+      <stop stop-color="#bbaaff"/>
+      <stop offset="1" stop-color="#72c8ff"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="378" height="208" rx="17" fill="url(#light)" stroke="#343750" stroke-width="1.5"/>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <g fill="#14132e" stroke-width="2">
+      <rect x="61" y="24" width="117" height="70" rx="7" stroke="#9385d2"/>
+      <rect x="190" y="17" width="132" height="77" rx="7" stroke="url(#neon)"/>
+    </g>
+    <path d="M119 95v9m-17 1h34m120-10v9m-17 1h34" stroke="#bbaaff" stroke-width="2.8"/>
+    <rect x="196" y="23" width="120" height="65" rx="3" fill="#262b57"/>
+    <path d="m197 84 25-23 27 23m27-16 17-17 22 21" stroke="#6256ac" fill="none" stroke-width="1.5"/>
+    <circle cx="298" cy="38" r="7" fill="#ff90dc"/>
+    <g font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="26" text-anchor="middle" font-weight="700">
+      <text x="119" y="68" fill="#a69ec9">1</text>
+      <text x="256" y="65" fill="#edeaff">2</text>
+    </g>
+    <circle cx="184" cy="57" r="16" stroke="#11142b" stroke-width="2" fill="#bbaaff"/>
+    <path d="M176 57h16m-6-6 6 6-6 6" stroke="#121329" stroke-width="2.4" fill="none"/>
+    <path d="m278 65 24 11-11 3-4 11Z" fill="#fff" stroke="#0c1027" stroke-width="2"/>
+  </g>
+  <g font-family="Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="23" y="140" fill="#bbaaff" font-size="21" font-weight="700">Switch screens</text>
+    <text x="23" y="165" fill="#e1e6fa" font-size="15">Choose which monitor to view and</text>
+    <text x="23" y="186" fill="#e1e6fa" font-size="15">toggle sound in the browser toolbar.</text>
+  </g>
+</svg>

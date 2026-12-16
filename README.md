@@ -7,15 +7,15 @@
 Share your screen over Tailscale. Guests join in a browser with view-only access by default.
 
 [![Download for Windows — Windows 10 / 11 · x64 · ZIP](docs/assets/shimano-download-windows_17-12_0031.svg)](https://github.com/ewatylerdurden/TailScale-RDP-Shimano/releases/download/v2.2.0-shimano.1/TailScale-RDP-Shimano-Windows_17-12_0014.zip)
-[![Download for Mac — macOS 13+ · Apple silicon · ZIP](docs/assets/shimano-download-mac_17-12_0031.svg)](https://github.com/ewatylerdurden/TailScale-RDP-Shimano/releases/download/v2.2.0-shimano.1/TailScale-RDP-Shimano-macOS-arm64.zip)
+[![Download for Mac — macOS 13+ · Apple silicon · DMG](docs/assets/shimano-download-mac_17-12_0031.svg)](https://github.com/ewatylerdurden/TailScale-RDP-Shimano/releases/download/v2.2.0-shimano.1/TailScale-RDP-Shimano-macOS-arm64.dmg)
 
-[Release notes & checksums](https://github.com/ewatylerdurden/TailScale-RDP-Shimano/releases/tag/v2.2.0-shimano.1) · [Windows → MacBook 🇳🇱](docs/MACBOOK-NL.md) · [Security](SECURITY.md)
+[Features](#features) · [Release notes & checksums](https://github.com/ewatylerdurden/TailScale-RDP-Shimano/releases/tag/v2.2.0-shimano.1) · [Windows → MacBook 🇳🇱](docs/MACBOOK-NL.md) · [Security](SECURITY.md)
 
 </div>
 
 ## Quick start
 
-1. **Start.** Unzip on the computer you want to share. Open `TailRemote.exe` (Windows) or `TailScale RDP Shimano.app` (Mac).
+1. **Start.** On Windows, extract the ZIP and open `TailRemote.exe`. On Mac, open the DMG, drag **TailScale RDP Shimano** to **Applications** and open it there.
 2. **Share.** Connect both devices to [Tailscale](https://tailscale.com/download). Hide private content on all screens before [granting access](https://tailscale.com/docs/features/sharing). Send the HTTPS link from **Copy Link** privately. Guests can see your screen immediately.
 3. **Stop.** Choose **Stop sessie** or **End session**. Quit Shimano and revoke temporary access in Tailscale to prevent reconnection.
 
@@ -29,13 +29,26 @@ Share your screen over Tailscale. Guests join in a browser with view-only access
 
 </details>
 
-## Guest controls
+## Features
+
+Select an illustration to see the corresponding screenshot.
+
+<div align="center">
+
+[![Join in a browser. Open the private link in Safari or Chrome. Guests don’t need to install Shimano.](./docs/assets/shimano-feature-browser_17-12_0038.svg)](docs/assets/shimano-main.png)
+[![Control per guest. Each guest starts in view-only mode. Allow mouse and keyboard separately.](./docs/assets/shimano-feature-input_17-12_0038.svg)](docs/assets/shimano-windows.png)
+[![Switch screens. Choose which monitor to view and toggle sound in the browser toolbar.](./docs/assets/shimano-feature-displays_17-12_0038.svg)](docs/assets/shimano-viewer_17-12_0010.png)
+[![Tune the stream. Use Data Saver to reduce bandwidth. See frame rate and latency in Stats HUD.](./docs/assets/shimano-feature-stream_17-12_0038.svg)](docs/assets/shimano-stream.png)
+
+</div>
+
+### Guest controls
 
 <img src="docs/assets/shimano-native.png" width="960" alt="Night City on Windows with Copy Link on the left and separate mouse and keyboard switches on the right. The devices in this preview are fictional." />
 
 Enable the mouse or keyboard separately for each guest. **Bediening uitzetten** on Windows or **View only** on Mac revokes both. Closing the guest panel leaves the screen visible.
 
-[Windows host](docs/assets/shimano-main.png) · [Guest panel](docs/assets/shimano-windows.png) · [Browser viewer](docs/assets/shimano-viewer_17-12_0010.png) · [Viewer controls](docs/assets/shimano-stream.png)
+[See what the guest sees when you end a session](docs/assets/shimano-ended_17-12_0010.png)
 
 <details>
 <summary>What changed in Shimano</summary>

@@ -3,6 +3,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      published_sha256:
+        description: Optional SHA-256 to also check the latest public DMG on macOS
+        type: string
+        required: false
 
 permissions:
   contents: read
@@ -26,6 +31,19 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
+      - name: Check the published download before building
+        if: inputs.published_sha256 != ''
+        shell: bash
+        env:
+          EXPECTED: ${{ inputs.published_sha256 }}
+        run: |
+          set -euo pipefail
+          [[ "$EXPECTED" =~ ^[0-9a-fA-F]{64}$ ]]
+          image="TailScale-RDP-Shimano-macOS-arm64.dmg"
+          curl --fail --location --retry 2 --proto '=https' --proto-redir '=https' \
+            "https://github.com/$GITHUB_REPOSITORY/releases/latest/download/$image" -o "$RUNNER_TEMP/$image"
+          printf '%s  %s\n' "$EXPECTED" "$RUNNER_TEMP/$image" | shasum -a 256 -c -
+          bash macos/verify-shimano-dmg.sh "$RUNNER_TEMP/$image"
       - name: Compile TLS and test guest controls
         run: |
           test "$(uname -m)" = "$ARCH"
@@ -52,22 +70,11 @@ jobs:
           image="TailScale-RDP-Shimano-macOS-arm64.dmg"
           app="macos/.build/$name.app"
           work=$(mktemp -d "$RUNNER_TEMP/shimano.XXXXXXXX")
-          mkdir "$work/source" "$work/volume"
+          mkdir "$work/source"
           ditto "$app" "$work/source/$name.app"
           ln -s /Applications "$work/source/Applications"
           hdiutil create -volname "$name" -srcfolder "$work/source" -fs HFS+ -format UDZO "$image"
-          hdiutil verify "$image"
-          hdiutil attach -readonly -nobrowse -mountpoint "$work/volume" "$image"
-          trap 'hdiutil detach "$work/volume"' EXIT
-          test "$(readlink "$work/volume/Applications")" = /Applications
-          # Simulate dragging the bundle out without writing to the runner's /Applications.
-          ditto "$work/volume/$name.app" "$work/$name.app"
-          hdiutil detach "$work/volume"
-          trap - EXIT
-          test -x "$work/$name.app/Contents/MacOS/TailRemote"
-          cmp "$app/Contents/MacOS/TailRemote" "$work/$name.app/Contents/MacOS/TailRemote"
-          cmp "$app/Contents/Resources/Web/index.html" "$work/$name.app/Contents/Resources/Web/index.html"
-          codesign --verify --deep --strict "$work/$name.app"
+          bash macos/verify-shimano-dmg.sh "$image" "$app"
           shasum -a 256 "$image" | tee SHA256SUMS
       - name: Save the macOS disk image
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6

@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="380" height="210" viewBox="0 0 380 210" role="img" aria-labelledby="title description">
+  <title id="title">Join in a browser</title>
+  <desc id="description">Open the private link in Safari or Chrome. Guests don’t need to install Shimano.</desc>
+  <defs>
+    <radialGradient id="light" cx="52%" cy="20%" r="66%">
+      <stop stop-color="#123a52"/>
+      <stop offset="1" stop-color="#0e1023"/>
+    </radialGradient>
+    <linearGradient id="neon" x2="1" y2=".6">
+      <stop stop-color="#58e6ff"/>
+      <stop offset="1" stop-color="#927eff"/>
+    </linearGradient>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#251b57"/>
+      <stop offset="1" stop-color="#ef62b9"/>
+    </linearGradient>
+    <linearGradient id="sun" x2="0" y2="1">
+      <stop stop-color="#ffdc97"/>
+      <stop offset="1" stop-color="#ff4f99"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="378" height="208" rx="17" fill="url(#light)" stroke="#343750" stroke-width="1.5"/>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <rect x="104" y="16" width="172" height="91" rx="9" stroke="url(#neon)" stroke-width="2" fill="#111631"/>
+    <path d="M105 34h170" stroke="#424a76"/>
+    <circle cx="116" cy="25" r="2.4" fill="#f973aa"/>
+    <circle cx="125" cy="25" r="2.4" fill="#ffce95"/>
+    <circle cx="134" cy="25" r="2.4" fill="#56f1d0"/>
+    <path d="M152 25h99" stroke="#384363" stroke-width="5"/>
+    <rect x="111" y="40" width="158" height="60" rx="4" fill="url(#sky)"/>
+    <circle cx="208" cy="69" r="20" fill="url(#sun)"/>
+    <path d="M188 72h40m-39 4h38m-36 4h34m-31 4h28" stroke="#c058a4" stroke-width="1.5"/>
+    <path d="M111 98V72h12V60h13v20h5V51h10v22h8V62h12v17h7V69h7v16h8v3h29v-7h9V61h10v10h6V54h12v21h10v23Z" fill="#171637"/>
+    <path d="M146 51v-7m107 10v-8M125 65h7m-7 4h7m31-2h4m-4 4h4m68-6h3m-3 4h3m15-9h3" stroke="#fe74c0"/>
+    <path d="M112 97q48-14 112-7t43 5" stroke="#58e6ff" stroke-width="1.8" fill="none"/>
+    <g transform="translate(254 86) rotate(-35)" fill="#121732" stroke="#78eaff" stroke-width="2.8">
+      <rect x="-26" y="-8" width="30" height="16" rx="8"/>
+      <rect x="-4" y="-8" width="30" height="16" rx="8"/>
+      <path d="M-10 0h20" stroke="#121732" stroke-width="8"/>
+      <path d="M-10 0h20"/>
+    </g>
+  </g>
+  <g font-family="Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="23" y="140" fill="#58e6ff" font-size="21" font-weight="700">Join in a browser</text>
+    <text x="23" y="165" fill="#e1e6fa" font-size="15">Open the private link in Safari or Chrome.</text>
+    <text x="23" y="186" fill="#e1e6fa" font-size="15">Guests don’t need to install Shimano.</text>
+  </g>
+</svg>
