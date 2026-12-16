@@ -1,5 +1,7 @@
 name: Build Shimano for macOS
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -7,6 +9,11 @@ permissions:
 
 jobs:
   mac:
+    # Build once when this public repository gets its main branch. Later builds are manual.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.repository == 'ewatylerdurden/TailScale-RDP-Shimano' &&
+       github.event.created && github.event.repository.private == false)
     runs-on: macos-15
     timeout-minutes: 25
     env:
@@ -21,6 +28,7 @@ jobs:
           persist-credentials: false
       - name: Compile TLS and test guest controls
         run: |
+          test "$(uname -m)" = "$ARCH"
           bash tailrtc/scripts/build_mbedtls_min.sh
           swift test --package-path macos --filter 'ShimanoGuestTests|BinaryInputTests'
       - name: Build and verify app
@@ -30,17 +38,20 @@ jobs:
           plutil -lint "$app/Contents/Info.plist"
           test "$(plutil -extract CFBundleIdentifier raw "$app/Contents/Info.plist")" = io.github.ewatylerdurden.shimano
           test -x "$app/Contents/MacOS/TailRemote"
+          lipo -verify_arch "$ARCH" "$app/Contents/MacOS/TailRemote"
           test -s "$app/Contents/Resources/Web/index.html"
           cmp web/night-city.png "$app/Contents/Resources/Web/night-city.png"
           cmp macos/Packaging/TailRemote.icns "$app/Contents/Resources/TailRemote.icns"
           test ! -e "$app/Contents/Library/LaunchDaemons/com.reddawn.tailremote.daemon.plist"
           codesign --verify --deep --strict "$app"
           ditto -c -k --keepParent "$app" TailScale-RDP-Shimano-macOS-arm64.zip
-          shasum -a 256 TailScale-RDP-Shimano-macOS-arm64.zip
+          shasum -a 256 TailScale-RDP-Shimano-macOS-arm64.zip | tee SHA256SUMS
       - name: Save app
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: Shimano-macOS-arm64
-          path: TailScale-RDP-Shimano-macOS-arm64.zip
+          path: |
+            TailScale-RDP-Shimano-macOS-arm64.zip
+            SHA256SUMS
           if-no-files-found: error
           retention-days: 7

@@ -33,18 +33,33 @@ try {
     }
     [xml]$icon = Get-Content -LiteralPath 'web/icon.svg' -Raw
     if ($icon.DocumentElement.LocalName -ne 'svg') { throw 'Invalid Shimano icon' }
-    $readme = Get-Content -Raw 'README.md'
-    foreach ($m in [regex]::Matches($readme, '(?:\]\(|src=")([^"\)]+)')) {
-        $path = $m.Groups[1].Value.Split('#')[0]
-        if ($path -and !$path.StartsWith('https://') -and !(Test-Path -LiteralPath $path)) {
-            throw "Missing documentation target $path"
+    $rawUrl = 'https://github.com/ewatylerdurden/TailScale-RDP-Shimano/raw/refs/heads/main/'
+    foreach ($guide in Get-Item 'README.md','docs/MACBOOK-NL.md','docs/SHIMANO.md') {
+        $content = Get-Content -LiteralPath $guide.FullName -Raw
+        foreach ($m in [regex]::Matches($content, '(?:\]\(|src=")([^"\)]+)')) {
+            $path = $m.Groups[1].Value.Split('#')[0]
+            if ($path.StartsWith($rawUrl)) {
+                $path = $path.Substring($rawUrl.Length)
+            } elseif ($path -and !$path.StartsWith('https://')) {
+                $path = Join-Path $guide.DirectoryName $path
+            } else {
+                continue
+            }
+            if (!(Test-Path -LiteralPath $path)) { throw "Missing $path in $($guide.Name)" }
         }
     }
+    $check = Get-Content -Raw 'docs/Shimano-MacBook_17-12_0010.html'
+    if (!$check.Contains("connect-src 'none'") -or !$check.Contains([Convert]::ToBase64String($banner))) {
+        throw 'The offline MacBook check must embed the shared banner and block connections'
+    }
+    $scriptText = [regex]::Match($check, '(?s)<script>(.+?)</script>').Groups[1].Value
+    if (!$scriptText) { throw 'Browser check script is missing' }
+    $scriptText | node --check -
     $demo = Get-Item 'docs/Shimano-Neon_16-12_2313.html'
     if (!(Select-String -LiteralPath $demo.FullName -SimpleMatch "connect-src 'none'" -Quiet)) {
         throw 'The demo must remain offline'
     }
-    Write-Output 'PASS viewer, project metadata, diagrams, README targets and offline demo policy'
+    Write-Output 'PASS viewer, project metadata, diagrams, guide links, MacBook check and offline demo policy'
 } finally {
     Pop-Location
 }

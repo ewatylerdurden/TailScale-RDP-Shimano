@@ -6,7 +6,7 @@
 
 **Share a screen from Windows or macOS. Give a guest the mouse, the keyboard, both or neither.**
 
-[Quick start](#quick-start) · [Build from source](#build-from-source) · [Five designs](#five-designs) · [Security](SECURITY.md) · [Original project](https://github.com/LewisOrton/tailremote)
+[Windows → MacBook 🇳🇱](docs/MACBOOK-NL.md) · [Quick start](#quick-start) · [Build from source](#build-from-source) · [Five designs](#five-designs) · [Security](SECURITY.md) · [Original project](https://github.com/LewisOrton/tailremote)
 
 <img src="docs/assets/shimano-native.png" width="960" alt="Night City on Windows. The offline host preview shows two sample devices. The guest panel has independent mouse and keyboard switches." />
 
@@ -20,11 +20,19 @@ Shimano is an independent fork of [TailRemote 2.2.0](https://github.com/LewisOrt
 
 ## Quick start
 
+**Viewing a Windows PC from a MacBook?** Install [Tailscale on the Mac](https://tailscale.com/docs/install/mac), accept the owner's private invitation if needed, then open the HTTPS link from **Copy Link** in Safari or Chrome. The MacBook only needs the viewer served by the Windows host. The native Mac app below is for sharing the Mac's own desktop.
+
+[Dutch walkthrough with screenshots](docs/MACBOOK-NL.md) · [Download the offline browser check and test screen](https://github.com/ewatylerdurden/TailScale-RDP-Shimano/raw/refs/heads/main/docs/Shimano-MacBook_17-12_0010.html)
+
+<img src="docs/assets/shimano-viewer_17-12_0010.png" width="800" alt="Shimano browser viewer showing the Windows to MacBook test pattern with the display, quality and sound controls above it" />
+
+*Local WebRTC test in Edge with synthetic H.264 video at 1440 × 900. A physical MacBook session still needs testing.*
+
 | Platform | Available here | Verification |
 | --- | --- | --- |
 | Windows 10/11 x64 | [Portable build](#windows) with Dutch guest controls | Built locally. Input tests and offline panel checked. |
-| macOS 13+ on Apple silicon | [Native AppKit host](#macos) and [manual build workflow](.github/workflows/shimano-macos.yml) | Source and packaging checked on Windows. Mac build and device checks pending. |
-| Browser | [Viewer](web) included with both hosts | Five themes checked in Edge with a simulated connection. |
+| macOS 13+ on Apple silicon | [Native AppKit host](#macos) and [build workflow](.github/workflows/shimano-macos.yml) | Source and packaging checked on Windows. Mac build and device checks pending. |
+| Browser | [Viewer](web) included with both hosts | Five themes checked in Edge and Playwright WebKit on Windows. Video and session termination tested locally in Edge. |
 
 1. Build the host below. Quit other TailRemote hosts first. Windows also requires the original TailRemote service to be stopped and disabled. This package does not change it for you.
 2. On the host, use Tailscale mode with HTTPS enabled. Restrict access to the intended viewer. Open the **address shown in the host panel** on the second device. The offline examples use an invalid demonstration address.
@@ -38,7 +46,7 @@ Shimano is an independent fork of [TailRemote 2.2.0](https://github.com/LewisOrt
 
 - Each browser connection gets its own host-side input permissions. Revoking a permission releases held keys or mouse buttons.
 - **Night City** is the default for the Windows and macOS hosts, guest panels and browser. The desktop apps share one skyline and matching icons.
-- In the viewer, choose **Stream → Theme**. Night City, Cyber Samurai, Neon Grid, Ghost Protocol and Acid Terminal change the viewer controls. The browser remembers the palette.
+- In the viewer, open the stream settings with the sliders button (**Maxxing** or **Data Saver**) and choose **Theme**. Night City, Cyber Samurai, Neon Grid, Ghost Protocol and Acid Terminal change the viewer controls. The browser remembers the palette.
 - Clipboard sync, file transfer, Remote Unlock and upstream update installation are disabled in the Shimano guest builds. Launch at login is opt-in. The original Linux code is retained for reference and has no Shimano host controls.
 
 ## Five designs
@@ -82,7 +90,7 @@ bash macos/build.sh --release
 
 The resulting `macos/.build/TailScale RDP Shimano.app` uses TailRTC. The flag skips an optional test dependency. The app uses ad hoc signing and has no Apple notarization. Grant Screen Recording for screen sharing and Accessibility only if you intend to allow guest input.
 
-Alternatively, run **Actions → Build Shimano for macOS → Run workflow** on GitHub. It builds and verifies the app, then stores a ZIP as a workflow artifact. It does not publish a release.
+The [macOS workflow](https://github.com/ewatylerdurden/TailScale-RDP-Shimano/actions/workflows/shimano-macos.yml) runs when the first push creates `main` in this public repository. For a later build, choose **Actions → Build Shimano for macOS → Run workflow**. After a successful run, sign in and download **Shimano-macOS-arm64** under **Artifacts** within seven days. Extract the outer archive and run `shasum -a 256 -c SHA256SUMS` in its folder before extracting the app ZIP. The workflow checks the architecture, bundle, embedded viewer and signature. It does not publish a release.
 
 ## Under the hood
 

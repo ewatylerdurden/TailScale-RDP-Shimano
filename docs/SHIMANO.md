@@ -4,6 +4,8 @@ The native builds and the standalone mockup have separate controls. Use the [Shi
 
 ## Local checks
 
+- Open the [MacBook browser check](Shimano-MacBook_17-12_0010.html) locally. Test the positive and unknown codec results. Show the test screen, pause and restart the dot, and return with Escape. With reduced motion enabled the dot starts paused. Confirm no requests leave the page unless a help link is opened.
+
 - Run `pwsh -NoProfile -File scripts/Verify-Project.ps1` with Node.js 22.14 or newer and PowerShell 7.6. For the Swift build and native tests, use the macOS section in the README.
 - On Windows, the build script also runs `test_input.exe` and the offline controls smoke test. Inspect `TailRemote.exe --panel-preview` and `TailRemote.exe --controls-preview` offline. Check for the same skyline in both windows, the Demo badge in the main window and two switches initially off in the guest window. Close the previews and verify the host is unaffected.
 - On macOS check the app identity and signature using `codesign --verify --deep --strict "macos/.build/TailScale RDP Shimano.app"`. Ad hoc signing is for local testing.
@@ -17,7 +19,7 @@ Use a test desktop with no personal content. Do not share a production computer 
 2. In an empty text editor check mouse only, keyboard only, both, then neither. Check that the viewer cannot grant itself access using the panel.
 3. Revoke input during a held key and during a drag. Confirm that neither remains held. Verify a second guest does not inherit the first guest's permissions.
 4. Close the local panel. Confirm viewing continues but input stops. Reconnect and verify that both controls start off.
-5. Check that clipboard sync and file uploads are unavailable. Choose a palette under **Stream → Theme** and check it survives reload.
+5. Check that clipboard sync and file uploads are unavailable. Open **Maxxing** or **Data Saver**, choose a palette under **Theme** and check it survives reload.
 6. Stop the session and observe the viewer. Confirm disconnected status and check for reconnects. Quit the host, revoke the temporary network grant and verify that a new connection fails.
 
 ## Source and redistribution
