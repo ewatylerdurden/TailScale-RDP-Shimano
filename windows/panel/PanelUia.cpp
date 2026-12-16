@@ -95,7 +95,7 @@ bool clippedControlClientRect(HWND hwnd, int id, RECT &out) {
     GetClientRect(hwnd, &client);
     RECT clip{0, px(kHeaderH), client.right, px(height - kFooterH)};
     if (id < FirstPeer) {
-        RECT cardClip{0, px(82) - scrollY, client.right, int(std::lround(pxf(82.0f + currentCardH))) - scrollY};
+        RECT cardClip{0, px(kCardTop) - scrollY, client.right, int(std::lround(pxf(kCardTop + currentCardH))) - scrollY};
         if (!IntersectRect(&clip, &clip, &cardClip)) {
             SetRectEmpty(&out);
             return false;

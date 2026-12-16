@@ -31,6 +31,8 @@ jobs:
           test "$(plutil -extract CFBundleIdentifier raw "$app/Contents/Info.plist")" = io.github.ewatylerdurden.shimano
           test -x "$app/Contents/MacOS/TailRemote"
           test -s "$app/Contents/Resources/Web/index.html"
+          cmp web/night-city.png "$app/Contents/Resources/Web/night-city.png"
+          cmp macos/Packaging/TailRemote.icns "$app/Contents/Resources/TailRemote.icns"
           test ! -e "$app/Contents/Library/LaunchDaemons/com.reddawn.tailremote.daemon.plist"
           codesign --verify --deep --strict "$app"
           ditto -c -k --keepParent "$app" TailScale-RDP-Shimano-macOS-arm64.zip

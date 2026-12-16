@@ -27,14 +27,14 @@ final class HubViewController: NSViewController {
     private let bodyStack = HubTheme.makeStack(orientation: .vertical, alignment: .width, spacing: 18)
 
     // Share section
-    private let shareTitleLabel = HubTheme.makeLabel("", size: 12, weight: .semibold, color: .secondaryLabelColor)
+    private let shareTitleLabel = HubTheme.makeLabel("", size: 12, weight: .semibold, color: HubTheme.cyan)
     var permissionsBanner: PermissionsBanner!
     let shareCard = HubTheme.makeCard(cornerRadius: 14, hasShadow: true)
     let tailscaleCard = TailscaleShareCard()
     let directCard = DirectShareCard()
 
     // Devices section
-    private let devicesTitleLabel = HubTheme.makeLabel("", size: 12, weight: .semibold, color: .secondaryLabelColor)
+    private let devicesTitleLabel = HubTheme.makeLabel("", size: 12, weight: .semibold, color: HubTheme.cyan)
     private let devicesSpinner = NSProgressIndicator()
     let emptyCard = HubTheme.makeCard(cornerRadius: 14, hasShadow: false)
     private let emptyIconView = NSImageView()
@@ -148,6 +148,13 @@ final class HubViewController: NSViewController {
         documentView.addSubview(bodyStack)
         documentView.widthAnchor.constraint(equalTo: scrollView.contentView.widthAnchor).isActive = true
         bodyStack.pinEdges(to: documentView, top: 10, leading: 18, bottom: 18, trailing: 18)
+
+        let skyline = HubTheme.cityBanner()
+        if skyline.image != nil {
+            skyline.translatesAutoresizingMaskIntoConstraints = false
+            skyline.pinSize(height: 104)
+            bodyStack.addArrangedSubview(skyline)
+        }
 
         // Share section
         permissionsBanner = PermissionsBanner { [weak self] kind in self?.model.requestPermission(kind) }

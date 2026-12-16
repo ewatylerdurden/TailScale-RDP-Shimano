@@ -25,6 +25,14 @@ try {
         [xml]$doc = Get-Content -LiteralPath $svg.FullName -Raw
         if ($doc.DocumentElement.LocalName -ne 'svg') { throw "Invalid diagram $svg" }
     }
+    # The host, browser and Mac bundle use a single original skyline.
+    $banner = [IO.File]::ReadAllBytes((Resolve-Path 'web/night-city.png').Path)
+    if ($banner.Length -lt 24 -or [Convert]::ToHexString($banner[0..7]) -ne '89504E470D0A1A0A' -or
+        [Convert]::ToHexString($banner[16..23]) -ne '0000066800000170') {
+        throw 'Expected the 1640 x 368 Night City PNG'
+    }
+    [xml]$icon = Get-Content -LiteralPath 'web/icon.svg' -Raw
+    if ($icon.DocumentElement.LocalName -ne 'svg') { throw 'Invalid Shimano icon' }
     $readme = Get-Content -Raw 'README.md'
     foreach ($m in [regex]::Matches($readme, '(?:\]\(|src=")([^"\)]+)')) {
         $path = $m.Groups[1].Value.Split('#')[0]

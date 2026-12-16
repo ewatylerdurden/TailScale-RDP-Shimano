@@ -618,83 +618,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let image = NSImage(size: NSSize(width: 18, height: 18), flipped: true) { _ in
             guard let ctx = NSGraphicsContext.current?.cgContext else { return false }
             NSColor.black.setFill()
-            NSColor.black.setStroke()
-            // Map official TailRemote icon geometry (combined bbox x:245.2..799, y:294.4..785)
-            // cleanly into an 18x18pt monochrome menu bar template icon.
-            let scale: CGFloat = 16.0 / 554.0
-            let tx: CGFloat = 1.0 - 245.2 * scale
-            let ty: CGFloat = (18.0 - 491.0 * scale) * 0.5 - 294.4 * scale
-
-            // Open screen bezel
-            ctx.saveGState()
-            ctx.translateBy(x: tx, y: ty)
-            ctx.scaleBy(x: scale, y: scale)
-            ctx.translateBy(x: 40.96, y: 39.56)
-            ctx.scaleBy(x: 0.92, y: 0.92)
-            let bezel = CGMutablePath()
-            bezel.move(to: CGPoint(x: 326, y: 277))
-            bezel.addLine(to: CGPoint(x: 698, y: 277))
-            bezel.addCurve(to: CGPoint(x: 802, y: 380), control1: CGPoint(x: 766, y: 277), control2: CGPoint(x: 802, y: 312))
-            bezel.addLine(to: CGPoint(x: 802, y: 564.2))
-            bezel.addCurve(to: CGPoint(x: 777, y: 589.14), control1: CGPoint(x: 802, y: 582.8), control2: CGPoint(x: 792.2, y: 594.6))
-            bezel.addCurve(to: CGPoint(x: 754, y: 562.2), control1: CGPoint(x: 761.7, y: 583.65), control2: CGPoint(x: 754, y: 578.8))
-            bezel.addLine(to: CGPoint(x: 754, y: 382))
-            bezel.addCurve(to: CGPoint(x: 697, y: 325), control1: CGPoint(x: 754, y: 347), control2: CGPoint(x: 733, y: 325))
-            bezel.addLine(to: CGPoint(x: 327, y: 325))
-            bezel.addCurve(to: CGPoint(x: 270, y: 382), control1: CGPoint(x: 291, y: 325), control2: CGPoint(x: 270, y: 347))
-            bezel.addLine(to: CGPoint(x: 270, y: 607))
-            bezel.addCurve(to: CGPoint(x: 327, y: 664), control1: CGPoint(x: 270, y: 642), control2: CGPoint(x: 291, y: 664))
-            bezel.addLine(to: CGPoint(x: 534.8, y: 664))
-            bezel.addCurve(to: CGPoint(x: 557.6, y: 687), control1: CGPoint(x: 547.5, y: 664), control2: CGPoint(x: 553.4, y: 671.9))
-            bezel.addCurve(to: CGPoint(x: 536.6, y: 712), control1: CGPoint(x: 561.7, y: 701.75), control2: CGPoint(x: 552.7, y: 712))
-            bezel.addLine(to: CGPoint(x: 326, y: 712))
-            bezel.addCurve(to: CGPoint(x: 222, y: 607), control1: CGPoint(x: 255, y: 712), control2: CGPoint(x: 222, y: 678))
-            bezel.addLine(to: CGPoint(x: 222, y: 382))
-            bezel.addCurve(to: CGPoint(x: 326, y: 277), control1: CGPoint(x: 222, y: 312), control2: CGPoint(x: 256, y: 277))
-            bezel.closeSubpath()
-            ctx.addPath(bezel)
+            // The monochrome menu bar uses the same silhouette as the app icon.
+            ctx.scaleBy(x: 0.5, y: 0.5)
+            let mark = CGMutablePath()
+            mark.move(to: CGPoint(x: 1, y: 7))
+            for (x, y) in [(6, 2), (31, 2), (26, 8), (14, 8), (14, 20), (8, 27), (8, 8), (1, 8)] {
+                mark.addLine(to: CGPoint(x: CGFloat(x), y: CGFloat(y)))
+            }
+            mark.closeSubpath()
+            mark.move(to: CGPoint(x: 35, y: 29))
+            for (x, y) in [(30, 34), (5, 34), (10, 28), (22, 28), (22, 16), (28, 9), (28, 28), (35, 28)] {
+                mark.addLine(to: CGPoint(x: CGFloat(x), y: CGFloat(y)))
+            }
+            mark.closeSubpath()
+            ctx.addPath(mark)
             ctx.fillPath()
-
-            // Minimalist smiling face inside screen
-            ctx.setLineCap(.round)
-            let eyes = CGMutablePath()
-            eyes.move(to: CGPoint(x: 374, y: 474))
-            eyes.addLine(to: CGPoint(x: 374, y: 482))
-            eyes.move(to: CGPoint(x: 634, y: 474))
-            eyes.addLine(to: CGPoint(x: 634, y: 482))
-            ctx.setLineWidth(38)
-            ctx.addPath(eyes)
-            ctx.strokePath()
-
-            let smile = CGMutablePath()
-            smile.move(to: CGPoint(x: 468, y: 506))
-            smile.addQuadCurve(to: CGPoint(x: 540, y: 506), control: CGPoint(x: 504, y: 548))
-            ctx.setLineWidth(28)
-            ctx.addPath(smile)
-            ctx.strokePath()
-            ctx.restoreGState()
-
-            // Angled pointer
-            ctx.saveGState()
-            ctx.translateBy(x: tx, y: ty)
-            ctx.scaleBy(x: scale, y: scale)
-            ctx.translateBy(x: 10, y: 9)
-            let pointer = CGMutablePath()
-            pointer.move(to: CGPoint(x: 566, y: 580))
-            pointer.addCurve(to: CGPoint(x: 588, y: 559), control1: CGPoint(x: 559, y: 559), control2: CGPoint(x: 569, y: 552))
-            pointer.addLine(to: CGPoint(x: 772, y: 625))
-            pointer.addCurve(to: CGPoint(x: 772, y: 656), control1: CGPoint(x: 793, y: 632), control2: CGPoint(x: 789, y: 652))
-            pointer.addLine(to: CGPoint(x: 723, y: 669))
-            pointer.addLine(to: CGPoint(x: 766, y: 718))
-            pointer.addCurve(to: CGPoint(x: 762, y: 766), control1: CGPoint(x: 781, y: 735), control2: CGPoint(x: 779, y: 753))
-            pointer.addCurve(to: CGPoint(x: 715, y: 763), control1: CGPoint(x: 747, y: 778), control2: CGPoint(x: 726, y: 776))
-            pointer.addLine(to: CGPoint(x: 666, y: 706))
-            pointer.addLine(to: CGPoint(x: 642, y: 747))
-            pointer.addCurve(to: CGPoint(x: 612, y: 745), control1: CGPoint(x: 633, y: 763), control2: CGPoint(x: 617, y: 761))
-            pointer.closeSubpath()
-            ctx.addPath(pointer)
-            ctx.fillPath()
-            ctx.restoreGState()
             return true
         }
         image.isTemplate = true

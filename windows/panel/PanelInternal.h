@@ -81,6 +81,8 @@ enum class ShareTab { Tailscale, Direct };
 
 constexpr int kRowH = 56;
 constexpr int kHeaderH = 48;
+constexpr int kBannerH = 116;
+constexpr int kCardTop = 82 + kBannerH;
 constexpr int kFooterH = 46;
 constexpr int kDefaultW = 520;
 constexpr int kMinH = 400;
@@ -98,6 +100,7 @@ struct ThemeState {
     ComPtr<IDWriteFactory> dwFactory;
     ComPtr<IDWriteTextFormat> fmtRegular, fmtMedium, fmtSemiBold, fmtSmall, fmtHost, fmtPeer, fmtMono,
         fmtTabMedium, fmtTabSemiBold;
+    ComPtr<ID2D1Bitmap> cityBanner;
     ComPtr<ID2D1Bitmap> cardShadowBmp, btnGlowBmp, greenGlowBmp, compactGlowBmp;
     int shadowDpi = 0;
     bool shadowDark = false;

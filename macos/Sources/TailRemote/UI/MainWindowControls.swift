@@ -81,13 +81,13 @@ final class ThemedView: NSView {
                 case .none:
                     break
                 case .windowBackground:
-                    layer.backgroundColor = (dark ? NSColor.windowBackgroundColor : HubTheme.lightWindowBg).cgColor
+                    layer.backgroundColor = (dark ? HubTheme.night : HubTheme.lightWindowBg).cgColor
                 case .fill(let color, let lightAlpha, let darkAlpha):
                     let alpha = dark ? darkAlpha : lightAlpha
                     layer.backgroundColor = (alpha < 1 ? color.withAlphaComponent(alpha) : color).cgColor
                 case .card(let hasShadow):
-                    layer.backgroundColor = (dark ? NSColor.white.withAlphaComponent(0.055) : NSColor.controlBackgroundColor).cgColor
-                    layer.borderColor = (dark ? NSColor.white.withAlphaComponent(0.11) : NSColor.labelColor.withAlphaComponent(0.07)).cgColor
+                    layer.backgroundColor = (dark ? HubTheme.surface : NSColor.controlBackgroundColor).cgColor
+                    layer.borderColor = (dark ? HubTheme.edge : NSColor.labelColor.withAlphaComponent(0.07)).cgColor
                     if hasShadow {
                         layer.shadowColor = NSColor.black.withAlphaComponent(dark ? 0.28 : 0.04).cgColor
                     }
@@ -96,7 +96,7 @@ final class ThemedView: NSView {
                     layer.borderColor = NSColor.systemOrange.withAlphaComponent(0.22).cgColor
                     layer.shadowOpacity = 0
                 case .footerBar:
-                    layer.backgroundColor = (dark ? NSColor.windowBackgroundColor : HubTheme.lightWindowBg).cgColor
+                    layer.backgroundColor = (dark ? HubTheme.night : HubTheme.lightWindowBg).cgColor
                 }
             }
             onAppearance?(self, dark)
@@ -616,7 +616,7 @@ final class ModernButton: HubActionControl {
             CATransaction.begin()
             CATransaction.setDisableActions(true)
 
-            let fgColor: NSColor = tinted ? .white : .labelColor
+            let fgColor: NSColor = tinted ? (isEnabled ? HubTheme.night : .white) : .labelColor
             titleLabel.textColor = fgColor
             leadingIconView.contentTintColor = fgColor
             trailingIconView.contentTintColor = fgColor
@@ -631,7 +631,7 @@ final class ModernButton: HubActionControl {
                 layer.shadowOpacity = 0
                 alphaValue = 1.0
             } else if tinted {
-                let tint = variant == .success ? HubTheme.successGreen : NSColor.controlAccentColor
+                let tint = variant == .success ? HubTheme.successGreen : HubTheme.cyan
                 let topAlpha: CGFloat = pressed ? 0.85 : (hovering ? 0.96 : 1.0)
                 let botAlpha: CGFloat = pressed ? 0.78 : (hovering ? 0.86 : 0.90)
                 gradientLayer.isHidden = false

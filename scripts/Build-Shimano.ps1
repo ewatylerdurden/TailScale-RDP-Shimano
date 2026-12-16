@@ -35,7 +35,7 @@ if ($meta.ProductVersion -ne '2.2.0' -or $meta.ProductName -ne 'TailScale RDP Sh
 $dest = (New-Item -ItemType Directory -Path "$OutputRoot/TailScale-RDP-Shimano-Windows_$stamp").FullName
 Copy-Item "$root/app/TailRemote.exe","$src/LICENSE","$src/THIRD_PARTY_LICENSES.md" $dest
 Copy-Item "$src/web" "$dest/Web" -Recurse
-Copy-Item "$src/README.md" $dest
+Copy-Item "$src/README.md","$src/docs/Shimano-Neon_16-12_2313.html" $dest
 $test = Start-Process "$dest/TailRemote.exe" -ArgumentList '--controls-test' -WindowStyle Hidden -PassThru
 if (!$test.WaitForExit(10000) -or $test.ExitCode -ne 0) { throw 'Controls smoke failed' }
 Write-Output "PASS controls smoke $dest"

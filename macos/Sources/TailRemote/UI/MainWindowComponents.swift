@@ -10,6 +10,27 @@ enum HubTheme {
     static let maxManualHeight: CGFloat = 680
     static let titlebarHeight: CGFloat = 44
 
+    static let night = NSColor(srgbRed: 0.051, green: 0.055, blue: 0.13, alpha: 1)
+    static let surface = NSColor(srgbRed: 0.106, green: 0.106, blue: 0.204, alpha: 1)
+    static let cyan = NSColor(srgbRed: 0.333, green: 0.894, blue: 1, alpha: 1)
+    static let edge = NSColor(srgbRed: 0.255, green: 0.255, blue: 0.412, alpha: 1)
+
+    @MainActor
+    static func cityBanner() -> NSImageView {
+        let view = NSImageView()
+        if let url = Bundle.main.url(forResource: "night-city", withExtension: "png", subdirectory: "Web") {
+            view.image = NSImage(contentsOf: url)
+        }
+        view.imageScaling = .scaleProportionallyUpOrDown
+        view.setAccessibilityLabel("TailScale RDP Shimano")
+        view.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        view.setContentCompressionResistancePriority(.defaultLow, for: .vertical)
+        view.wantsLayer = true
+        view.layer?.cornerRadius = 12
+        view.layer?.masksToBounds = true
+        return view
+    }
+
     static let successGreen = NSColor(srgbRed: 0.29, green: 0.96, blue: 0.68, alpha: 1.0)
     static let lightWindowBg = NSColor(srgbRed: 250.0 / 255.0, green: 250.0 / 255.0, blue: 252.0 / 255.0, alpha: 1.0)
 
@@ -277,7 +298,7 @@ struct ShareTabButton {
         control.onAppearance = { ctrl, dark, _ in
             guard let layer = ctrl.layer else { return }
             if (ctrl.customAccessibilityValue as? Int) == 1 {
-                layer.backgroundColor = (dark ? NSColor.white.withAlphaComponent(0.14) : NSColor.controlBackgroundColor).cgColor
+                layer.backgroundColor = (dark ? HubTheme.cyan.withAlphaComponent(0.12) : NSColor.controlBackgroundColor).cgColor
                 layer.borderWidth = dark ? 0.75 : 0
                 layer.borderColor = (dark ? NSColor.white.withAlphaComponent(0.10) : NSColor.clear).cgColor
                 layer.shadowColor = NSColor.black.withAlphaComponent(dark ? 0.25 : 0.08).cgColor
@@ -295,7 +316,7 @@ struct ShareTabButton {
     func update(selected: Bool, active: Bool) {
         control.customAccessibilityValue = selected ? 1 : 0
         label.font = NSFont.systemFont(ofSize: 11.5, weight: selected ? .semibold : .medium)
-        label.textColor = selected ? .labelColor : .secondaryLabelColor
+        label.textColor = selected ? HubTheme.cyan : .secondaryLabelColor
         dot.style = .fill(active ? .systemGreen : NSColor.secondaryLabelColor.withAlphaComponent(0.35))
         control.refreshAppearance()
     }

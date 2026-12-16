@@ -175,7 +175,7 @@ LRESULT CALLBACK hoverProc(HWND w, UINT msg, WPARAM a, LPARAM b, UINT_PTR subcla
 }
 
 void refresh() {
-    if (busy || IsIconic(window))
+    if (offlinePreview || busy || IsIconic(window))
         return;
     busy = true;
     auto change = pending;
@@ -339,6 +339,7 @@ void sendDirectAction(std::string payload) {
 
 
 void beginDiscovery(bool background) {
+    if (offlinePreview) return;
     if (discovering || IsIconic(window))
         return;
     if (background && model.url.empty() && model.directEnabled)
@@ -484,6 +485,7 @@ void wakePeerAt(size_t i) {
 }
 
 void activate(int id) {
+    if (offlinePreview && id != WinCloseBtn && id != WinMinBtn) return;
     if (!id || !controls[id].visible || !controls[id].enabled) return;
     if (id >= FirstPeer) {
         size_t idx = size_t(id - FirstPeer);

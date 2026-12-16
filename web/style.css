@@ -2043,7 +2043,7 @@ body.touch-mode #viewer:has(#mouseDock:not([hidden]):not(.dock-hidden)) #transfe
 :root {
   --signal: #55e4ff;
   --halo: #ed5bc7;
-  --glass: #10152b;
+  --glass: #11112a;
   --corner: 18px;
 }
 :root[data-theme='samurai'] { --signal: #ff6575; --halo: #af84fa; --glass: #1c101d; --corner: 3px; }
@@ -2064,6 +2064,53 @@ body.touch-mode #viewer:has(#mouseDock:not([hidden]):not(.dock-hidden)) #transfe
   border-radius: var(--corner);
 }
 #connection .connectionCard { max-width: min(390px, 100%); margin-block: auto; }
+.cityBrand { display: none; }
+:root[data-theme='city'] {
+  --bg: #0d0e21;
+  --surface: #1b1b34;
+  --line: #414169;
+}
+:root[data-theme='city'] .connectionBrand { display: none; }
+:root[data-theme='city'] .cityBrand {
+  display: block;
+  width: calc(100% + 56px);
+  height: auto;
+  margin: -24px -28px 4px;
+  border-radius: var(--corner) var(--corner) 0 0;
+  border-bottom: 1px solid var(--line);
+}
+:root[data-theme='city'] #connection .connectionCard {
+  width: min(390px, 100%);
+  border-color: #54538a;
+  box-shadow: 0 22px 80px #04041399, -10px -8px 48px #55e4ff10, 12px 12px 58px #ed5bc719;
+}
+:root[data-theme='city'] #toolbar {
+  background: linear-gradient(110deg, #121b36f5, #1d1531f5);
+  border-color: #437695;
+}
+:root[data-theme='city'] dialog#panel {
+  --accent: var(--signal);
+  --accent-ink: var(--signal);
+  --accent-soft: #55e4ff22;
+  --line: #414169;
+  --faint: #b7b9d1;
+  background: linear-gradient(150deg, #111a34f7, #18142af7 76%, #251831f7);
+}
+:root[data-theme='city'] #panelContent :is(select,button) {
+  border-color: #46496c;
+  accent-color: var(--signal);
+}
+:root[data-theme='city'] #panelContent :is(select,button):focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 1px;
+}
+:root[data-theme='city'] #panelContent select { background-color: var(--surface); }
+:root[data-theme='city'] #panelContent option { background: var(--surface); }
+:root[data-theme='city'] #statsHud { background: #101026c4; border-color: #55e4ff60; }
+@media (forced-colors: active) {
+  :root[data-theme='city'] .cityBrand { display: none; }
+  :root[data-theme='city'] .connectionBrand { display: inline-flex; }
+}
 .connectionBrand { color: var(--signal); font-size: 15px; }
 #connection .spinner { border-top-color: var(--signal); }
 #connection :is(#reconnect, #switchDirection, #authSubmit) { background: var(--signal); color: #080a14; }

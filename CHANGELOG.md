@@ -4,6 +4,8 @@
 
 Based on TailRemote v2.2.0. Added view-only defaults, separate local mouse and keyboard permissions, session stop controls, five browser palettes, a Windows portable build, macOS app packaging and an offline design gallery. Disabled clipboard and file transfers, Remote Unlock and upstream update installation in the guest builds.
 
+Night City is the default on Windows, macOS and the web. The desktop shells and compact panels use the same skyline, app icon and cyan controls. Windows adds a read-only offline host preview. The gallery opens with both selected windows side by side.
+
 ## Original TailRemote history
 
 All notable changes to TailRemote are documented in this file.

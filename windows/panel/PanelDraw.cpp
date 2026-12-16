@@ -1,4 +1,5 @@
 #include "PanelState.h"
+#include "NightCity.h"
 
 namespace panel_ui {
 
@@ -24,8 +25,8 @@ static void drawControl(int id) {
         bool isErrHint = (id == HintLabel && model.url.empty() && !model.networkError.empty()) ||
                          (id == DirectSubtitle && !model.directError.empty());
         COLORREF col = id == HostLabel || id == DirectTitle ? ink
-                       : isErrHint                                                         ? warnOrange
-                                                                                           : muted;
+                       : id == SectionLabel || id == PeersTitle ? (highContrast ? ink : accent)
+                       : isErrHint ? warnOrange : muted;
         drawText(controls[id].text, fmt, 0.0f, 0.0f, float(bw), float(bh), col);
     } else if (id == TabTailscale || id == TabDirect) {
         bool isTs = (id == TabTailscale);
@@ -47,7 +48,7 @@ static void drawControl(int id) {
                                          dotD * 0.5f, dotD * 0.5f),
                            dotBr.Get());
         drawText(label, tf, startX + dotD + gap, 0.0f, float(bw) - (startX + dotD + gap), float(bh),
-                 selected ? ink : muted);
+                 selected ? (highContrast ? ink : accent) : muted);
     } else if (id == DirToggle) {
         drawToggleSwitch(0.0f, 0.0f, float(bw), float(bh), toggleAnim, hot, enabled);
     } else if (id == DirPortPill) {
@@ -60,7 +61,7 @@ static void drawControl(int id) {
         fillRoundRect(0.0f, pxf(0.5f), pillW, pillH, pillH * 0.5f, fill, line, hot ? 0.9f : 0.0f, 1.0f);
         drawText(text, tf, 0.0f, 0.0f, pillW, float(bh), hot ? ink : muted, DWRITE_TEXT_ALIGNMENT_CENTER);
     } else if (id == DirAddrCombo) {
-        COLORREF fill = !enabled ? bg : pressed ? tint : hot ? btnHover : (darkMode ? RGB(42, 46, 54) : card);
+        COLORREF fill = !enabled ? bg : pressed ? tint : hot ? btnHover : (darkMode ? RGB(40, 42, 70) : card);
         COLORREF edge = !enabled ? line : hot ? muted : line;
         fillRoundRect(0.0f, 0.0f, float(bw), float(bh), pxf(8.0f), fill, edge, 1.0f, 1.0f);
         drawText(controls[DirAddrCombo].text, fmtRegular.Get(), pxf(10.0f), 0.0f, float(bw) - pxf(28.0f), float(bh),
@@ -307,23 +308,24 @@ static void drawControl(int id) {
             const bool secondaryBtn = isViewing || isOffline;
             COLORREF btnFg = secondaryBtn ? ink : accentText;
             if (secondaryBtn) {
-                COLORREF pillBg = pressed ? (darkMode ? RGB(54, 58, 66) : RGB(230, 232, 238))
+                COLORREF pillBg = pressed ? (darkMode ? RGB(57, 55, 85) : RGB(230, 232, 238))
                                 : hot     ? btnHover
-                                          : (darkMode ? RGB(42, 46, 54) : RGB(244, 245, 248));
+                                          : (darkMode ? RGB(40, 42, 70) : RGB(244, 245, 248));
                 COLORREF pillEdge = hot ? muted : line;
                 fillRoundRect(btnX, btnY, btnW, btnH, pxf(8.0f), pillBg, pillEdge, 1.0f, 1.0f);
             } else {
                 ensureShadows();
                 drawNineSliceShadow(compactGlowBmp.Get(), btnX, btnY, btnW, btnH, px(8), std::max(3, px(4)), pxf(1.5f));
-                COLORREF topC = isConnecting ? RGB(82, 134, 222)
-                              : pressed      ? RGB(32, 96, 212)
-                              : hot          ? RGB(48, 120, 242)
-                                             : RGB(45, 117, 240);
-                COLORREF botC = isConnecting ? RGB(96, 148, 232)
-                              : pressed      ? RGB(40, 106, 224)
-                              : hot          ? RGB(66, 138, 252)
-                                             : RGB(58, 130, 246);
-                fillGradientButton(btnX, btnY, btnW, btnH, pxf(8.0f), topC, botC, (pressed || isConnecting) ? 0.08f : 0.16f);
+                COLORREF topC = isConnecting ? RGB(160, 174, 237)
+                              : pressed      ? RGB(56, 184, 219)
+                              : hot          ? theme.accentHover
+                                             : accent;
+                COLORREF botC = isConnecting ? RGB(136, 155, 238)
+                              : pressed      ? RGB(44, 177, 219)
+                              : hot          ? accent
+                                             : RGB(66, 209, 250);
+                fillGradientButton(btnX, btnY, btnW, btnH, pxf(8.0f), highContrast ? accent : topC,
+                                   highContrast ? accent : botC, (pressed || isConnecting) ? 0.08f : 0.16f);
             }
             if (isConnecting) {
                 const std::wstring dots = L"\u00B7\u00B7\u00B7";
@@ -459,15 +461,16 @@ static void drawControl(int id) {
                 ensureShadows();
                 drawNineSliceShadow(copied ? greenGlowBmp.Get() : btnGlowBmp.Get(), 0.0f, 0.0f, float(bw), float(bh),
                                     px(9), std::max(3, px(5)), pxf(1.5f));
-                COLORREF topC = copied   ? RGB(36, 162, 76)
-                              : pressed  ? RGB(32, 96, 212)
-                              : hot      ? RGB(48, 120, 242)
-                                         : RGB(45, 117, 240);
-                COLORREF botC = copied   ? RGB(54, 188, 96)
-                              : pressed  ? RGB(40, 106, 224)
-                              : hot      ? RGB(66, 138, 252)
-                                         : RGB(58, 130, 246);
-                fillGradientButton(0.0f, 0.0f, float(bw), float(bh), pxf(9.0f), topC, botC, pressed ? 0.08f : 0.16f);
+                COLORREF topC = copied   ? good
+                              : pressed  ? RGB(56, 184, 219)
+                              : hot      ? theme.accentHover
+                                         : accent;
+                COLORREF botC = copied   ? RGB(61, 211, 166)
+                              : pressed  ? RGB(44, 177, 219)
+                              : hot      ? accent
+                                         : RGB(66, 209, 250);
+                fillGradientButton(0.0f, 0.0f, float(bw), float(bh), pxf(9.0f), highContrast ? accent : topC,
+                                   highContrast ? accent : botC, pressed ? 0.08f : 0.16f);
             } else {
                 COLORREF fill = !enabled ? bg : pressed ? tint : hot ? btnHover : card;
                 COLORREF edge = !enabled ? line : hot ? muted : line;
@@ -498,7 +501,29 @@ static void drawControl(int id) {
     }
 }
 
+static void drawNightCity() {
+    auto *rt = theme.hwndRT.Get();
+    const float w = pxf(float(width)), y = pxf(kHeaderH), h = pxf(kBannerH);
+    if (!highContrast && !theme.cityBanner) {
+        const auto &image = tv::city::banner();
+        if (!image.pixels.empty()) {
+            auto props = D2D1::BitmapProperties(D2D1::PixelFormat(DXGI_FORMAT_B8G8R8A8_UNORM, D2D1_ALPHA_MODE_IGNORE));
+            rt->CreateBitmap(D2D1::SizeU(image.width, image.height), image.pixels.data(),
+                             image.width * 4, props, &theme.cityBanner);
+        }
+    }
+    if (!highContrast && theme.cityBanner) {
+        rt->DrawBitmap(theme.cityBanner.Get(), D2D1::RectF(0, y, w, y + h));
+    } else {
+        drawText(L"TailScale RDP Shimano", fmtHost.Get(), pxf(22), y, w - pxf(44), h, ink);
+    }
+    auto edge = makeBrush(line);
+    for (float dy : {y, y + h})
+        rt->DrawLine(D2D1::Point2F(0, dy), D2D1::Point2F(w, dy), edge.Get(), 1);
+}
+
 void discardPanelTarget() {
+    theme.cityBanner.Reset();
     cardShadowBmp.Reset();
     btnGlowBmp.Reset();
     greenGlowBmp.Reset();
@@ -530,7 +555,8 @@ void paint() {
         ensureShadows();
 
         // Share This PC card with smooth animated height & Gaussian soft shadow
-        float cardTopF = 82.0f;
+        drawNightCity();
+        float cardTopF = float(kCardTop);
         float cardH = currentCardH;
         float borderAlpha = highContrast ? 1.0f : darkMode ? 0.72f : 1.0f;
         drawNineSliceShadow(cardShadowBmp.Get(), pxf(20.0f), pxf(cardTopF), pxf(float(width - 40)), pxf(cardH),
@@ -555,8 +581,8 @@ void paint() {
 
         drawControl(SectionLabel);
         rt->SetTransform(D2D1::Matrix3x2F::Identity());
-        rt->PushAxisAlignedClip(D2D1::RectF(0, float(px(82)-scrollY), float(client.right),
-                                            pxf(82 + cardH)-scrollY), D2D1_ANTIALIAS_MODE_ALIASED);
+        rt->PushAxisAlignedClip(D2D1::RectF(0, float(px(kCardTop)-scrollY), float(client.right),
+                                            pxf(kCardTop + cardH)-scrollY), D2D1_ANTIALIAS_MODE_ALIASED);
         for (int id : {HostLabel, HintLabel, Copy, QR, TsOpenConsole, TsCopyAiBtn, DirectTitle, DirToggle,
                        DirectSubtitle, DirCopyAiBtn, DirPortPill, DirAddrCombo, NoInterface, DirCopyBtn, DirResetBtn,
                        DirQrBtn})

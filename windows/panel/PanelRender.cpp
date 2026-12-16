@@ -379,8 +379,8 @@ void drawCheckbox(float x, float y, float size, bool checked, bool hot, bool ena
             fillRoundRect(x, y, size, size, r, theme.muted, theme.muted, 0.0f, 0.0f);
         } else {
             fillGradientButton(x, y, size, size, r,
-                               hot ? RGB(48, 120, 242) : RGB(45, 117, 240),
-                               hot ? RGB(66, 138, 252) : RGB(58, 130, 246), 0.14f);
+                               hot ? theme.accentHover : theme.accent,
+                               theme.accent, 0.14f);
         }
         auto br = makeBrush(theme.accentText);
         auto st = roundStroke();
@@ -390,7 +390,7 @@ void drawCheckbox(float x, float y, float size, bool checked, bool hot, bool ena
         theme.drawingTarget()->DrawLine(D2D1::Point2F(x + size * 0.43f, y + size * 0.72f),
                               D2D1::Point2F(x + size * 0.77f, y + size * 0.30f), br.Get(), sw, st.Get());
     } else {
-        COLORREF boxEdge = hot ? theme.accent : (theme.darkMode ? RGB(78, 78, 84) : RGB(206, 210, 218));
+        COLORREF boxEdge = hot ? theme.accent : (theme.darkMode ? RGB(115, 116, 145) : theme.line);
         fillRoundRect(x, y, size, size, r, theme.card, boxEdge, 1.0f, 1.2f);
     }
 }
@@ -498,23 +498,23 @@ void initThemeColors() {
     auto pick = [&](int role, COLORREF a, COLORREF b) {
         return theme.highContrast ? GetSysColor(role) : light ? a : b;
     };
-    theme.bg = pick(COLOR_WINDOW, RGB(250, 250, 252), RGB(9, 12, 27));
-    theme.card = pick(COLOR_WINDOW, RGB(255, 255, 255), RGB(20, 25, 49));
+    theme.bg = pick(COLOR_WINDOW, RGB(250, 250, 252), RGB(13, 14, 33));
+    theme.card = pick(COLOR_WINDOW, RGB(255, 255, 255), RGB(27, 27, 52));
     theme.ink = pick(COLOR_WINDOWTEXT, RGB(24, 27, 33), RGB(242, 242, 245));
     theme.muted = pick(COLOR_WINDOWTEXT, RGB(112, 118, 129), RGB(172, 186, 218));
-    theme.line = pick(COLOR_WINDOWTEXT, RGB(232, 234, 238), RGB(61, 71, 108));
+    theme.line = pick(COLOR_WINDOWTEXT, RGB(232, 234, 238), RGB(65, 65, 105));
     theme.dividerLine = pick(COLOR_WINDOWTEXT, RGB(238, 240, 244), RGB(40, 50, 82));
     theme.accent = pick(COLOR_HIGHLIGHT, RGB(52, 124, 243), RGB(85, 228, 255));
     theme.accentHover = pick(COLOR_HIGHLIGHT, RGB(44, 116, 236), RGB(169, 238, 255));
     theme.accentText = pick(COLOR_HIGHLIGHTTEXT, RGB(255, 255, 255), RGB(8, 17, 34));
     theme.tint = pick(COLOR_WINDOW, RGB(236, 243, 255), RGB(22, 56, 82));
     theme.good = pick(COLOR_WINDOWTEXT, RGB(52, 199, 89), RGB(73, 245, 173));
-    theme.goodPill = pick(COLOR_WINDOW, RGB(234, 247, 237), RGB(30, 48, 36));
-    theme.goodText = pick(COLOR_WINDOWTEXT, RGB(52, 62, 72), RGB(180, 226, 192));
+    theme.goodPill = pick(COLOR_WINDOW, RGB(234, 247, 237), RGB(15, 50, 52));
+    theme.goodText = pick(COLOR_WINDOWTEXT, RGB(52, 62, 72), RGB(80, 246, 202));
     theme.rowHover = pick(COLOR_WINDOW, RGB(247, 248, 251), RGB(38, 42, 77));
     theme.btnHover = pick(COLOR_WINDOW, RGB(245, 246, 249), RGB(40, 45, 80));
-    theme.segTrack = pick(COLOR_WINDOW, RGB(236, 238, 242), RGB(20, 25, 49));
-    theme.segSelected = pick(COLOR_WINDOW, RGB(255, 255, 255), RGB(53, 56, 98));
+    theme.segTrack = pick(COLOR_WINDOW, RGB(236, 238, 242), RGB(27, 27, 52));
+    theme.segSelected = pick(COLOR_WINDOW, RGB(255, 255, 255), RGB(24, 50, 76));
     theme.warnOrange = pick(COLOR_WINDOWTEXT, RGB(214, 118, 24), RGB(245, 166, 62));
 
     if (theme.surfaceBrush)
@@ -585,6 +585,7 @@ void initThemeFonts() {
 }
 
 void releaseRenderResources() {
+    theme.cityBanner.Reset();
     theme.cardShadowBmp.Reset();
     theme.btnGlowBmp.Reset();
     theme.greenGlowBmp.Reset();

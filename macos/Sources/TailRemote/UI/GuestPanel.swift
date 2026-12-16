@@ -3,11 +3,11 @@ import AppKit
 // One local panel per connection. Never store these permissions in preferences.
 @MainActor
 final class GuestPanel: NSObject, NSWindowDelegate {
-    private let window = NSPanel(contentRect: NSRect(x: 0, y: 0, width: 364, height: 194),
+    private let window = NSPanel(contentRect: NSRect(x: 0, y: 0, width: 416, height: 338),
                                  styleMask: [.titled, .closable, .utilityWindow],
                                  backing: .buffered, defer: false)
-    private let mouse = NSButton(checkboxWithTitle: "Allow mouse", target: nil, action: nil)
-    private let keyboard = NSButton(checkboxWithTitle: "Allow keyboard", target: nil, action: nil)
+    private let mouse = NSSwitch()
+    private let keyboard = NSSwitch()
     private let controls: PlatformInputSession
     private let finish: () -> Void
     private var ended = false
@@ -22,16 +22,28 @@ final class GuestPanel: NSObject, NSWindowDelegate {
         window.hidesOnDeactivate = false
         window.level = .floating
         window.appearance = NSAppearance(named: .darkAqua)
-        window.backgroundColor = NSColor(srgbRed: 0.045, green: 0.073, blue: 0.14, alpha: 1)
+        window.backgroundColor = HubTheme.night
+        let skyline = HubTheme.cityBanner()
+        skyline.frame = NSRect(x: 0, y: 245, width: 416, height: 93)
+        window.contentView?.addSubview(skyline)
+
         let identity = NSTextField(labelWithString: peer)
-        identity.font = .systemFont(ofSize: 15, weight: .semibold)
-        identity.textColor = .systemCyan
+        identity.font = .systemFont(ofSize: 17, weight: .semibold)
+        identity.textColor = .labelColor
         identity.lineBreakMode = .byTruncatingMiddle
         identity.toolTip = peer
-        identity.frame = NSRect(x: 18, y: 155, width: 328, height: 24)
+        identity.frame = NSRect(x: 22, y: 201, width: 372, height: 28)
         window.contentView?.addSubview(identity)
+
         for (index, button) in [mouse, keyboard].enumerated() {
-            button.frame = NSRect(x: 18, y: CGFloat(125 - index * 29), width: 325, height: 24)
+            let y = CGFloat(166 - index * 42)
+            let title = index == 0 ? "Mouse" : "Keyboard"
+            let label = NSTextField(labelWithString: title)
+            label.font = .systemFont(ofSize: 14, weight: .medium)
+            label.frame = NSRect(x: 22, y: y, width: 260, height: 22)
+            window.contentView?.addSubview(label)
+            button.frame = NSRect(x: 350, y: y, width: 44, height: 24)
+            button.setAccessibilityLabel("Allow " + title)
             button.target = self
             button.action = #selector(change(_:))
             button.state = .off
@@ -39,21 +51,22 @@ final class GuestPanel: NSObject, NSWindowDelegate {
         }
         let hint = NSTextField(labelWithString: "Closing this window leaves the screen visible.")
         hint.textColor = .secondaryLabelColor
-        hint.font = .systemFont(ofSize: 12)
-        hint.frame = NSRect(x: 18, y: 63, width: 330, height: 22)
+        hint.font = .systemFont(ofSize: 13)
+        hint.frame = NSRect(x: 22, y: 76, width: 372, height: 24)
         window.contentView?.addSubview(hint)
         let revoke = NSButton(title: "View only", target: self, action: #selector(block))
         let stop = NSButton(title: "End session", target: self, action: #selector(end))
-        revoke.frame = NSRect(x: 12, y: 13, width: 161, height: 36)
-        stop.frame = NSRect(x: 179, y: 13, width: 170, height: 36)
-        stop.bezelColor = .systemRed
+        revoke.frame = NSRect(x: 16, y: 17, width: 187, height: 40)
+        stop.frame = NSRect(x: 213, y: 17, width: 187, height: 40)
+        revoke.contentTintColor = HubTheme.cyan
+        stop.bezelColor = NSColor(srgbRed: 0.75, green: 0.11, blue: 0.31, alpha: 1)
         window.contentView?.addSubview(revoke)
         window.contentView?.addSubview(stop)
         window.center()
         window.orderFrontRegardless()
     }
 
-    @objc private func change(_ sender: NSButton) {
+    @objc private func change(_ sender: NSSwitch) {
         // Only a local pointer event can grant access. Deny keys, accessibility
         // actions, and clicks posted by any of this host's remote sessions.
         if sender.state == .on {

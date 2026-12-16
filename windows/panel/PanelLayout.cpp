@@ -122,7 +122,7 @@ void fitWindowHeight() {
     int minClientPx = px(kMinH);
     int maxAutoPx = std::min(px(kMaxAutoH), std::max(minClientPx, workH - frameY - px(48)));
 
-    int desiredClientDip = 82 + int(std::round(desiredCardHeight())) + 44 + devicesCardHeight() + 18 + kFooterH;
+    int desiredClientDip = kCardTop + int(std::round(desiredCardHeight())) + 44 + devicesCardHeight() + 18 + kFooterH;
     int targetClientPx = std::clamp(px(desiredClientDip), minClientPx, maxAutoPx);
     if (userResized && targetClientPx < curClientH)
         return;
@@ -159,7 +159,7 @@ void startCardAnimation() {
 }
 
 bool compact() { return width < 448; }
-int deviceTop() { return 82 + int(std::round(currentCardH)) + 44; }
+int deviceTop() { return kCardTop + int(std::round(currentCardH)) + 44; }
 int devicesCardHeight() {
     if (peers.empty())
         return 56;
@@ -202,10 +202,10 @@ void layout() {
     put(WinCloseBtn, width - 44, 8, 36, 32);
 
     // Scrollable middle content (Share This PC + My Devices)
-    putScrollable(SectionLabel, 22, 54, width - 44, 20);
+    putScrollable(SectionLabel, 22, kCardTop - 28, width - 44, 20);
 
     // Tailscale card controls (card x = 20..width-20, h = 120; QR = 88x88 with exact 16dip top/bottom/right)
-    int cardTop = 82;
+    int cardTop = kCardTop;
     int textWidth = width - ((!model.url.empty() && !compact()) ? 226 : 124);
     putScrollable(HostLabel, 88, cardTop + 14, textWidth, 21);
     putScrollable(HintLabel, 88, cardTop + 36, textWidth, 18);
@@ -259,7 +259,7 @@ void layout() {
     int verW = footerIconMode
         ? 26
         : std::clamp(int(std::ceil(measureTextWidth(controls[FooterVersion].text, fmtMono ? fmtMono.Get() : fmtSmall.Get()) / scaleF)) + 16,
-                     48, std::max(48, unlockX - 32));
+                     48, std::max(48, loginX - 32));
     put(FooterVersion, 20, height - 35, verW, 24);
     put(RemoteUnlock, unlockX, height - 35, unlockW, 24);
     put(Login, loginX, height - 35, loginW, 24);
@@ -519,7 +519,7 @@ void render(bool forceLayout) {
         needLayout = true;
     }
 
-    set(FooterVersion, L"v" + tv::i18n::toWide(tv::updater::currentVersion()));
+    set(FooterVersion, L"Shimano  v" + tv::i18n::toWide(tv::updater::currentVersion()));
     const bool nextFooterIcon = dialogs.updateApplyBusy || model.updateState != "idle";
     if (!c.initialized || nextFooterIcon != c.footerIcon) {
         c.footerIcon = nextFooterIcon;
@@ -560,7 +560,8 @@ void render(bool forceLayout) {
     }
 
     enableIfChanged(Login, model.reachable && !settingsBusy);
-    enableIfChanged(RemoteUnlock, !serviceBusy);
+    showIfChanged(RemoteUnlock, false);
+    enableIfChanged(RemoteUnlock, false);
     if (!c.initialized || model.login != c.login) {
         c.login = model.login;
         invalidateControl(Login);

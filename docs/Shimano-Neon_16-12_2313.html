@@ -438,6 +438,16 @@ dialog input{width:100%;margin-top:6px}
 }
 
 h1 em{color:var(--text);font-size:inherit;border:none;margin:0;padding:0;font-weight:700;letter-spacing:inherit} @media(max-width:420px){h1{font-size:16px}}
+
+.word .logo{color:#55e4ff;--b:#f854bf}
+#stage.together>.pane{margin-block:0}
+#stage.together>.buddy{width:min(100%,415px);align-self:center}
+@media(min-width:1060px){
+  body:has(.together) :is(.mast,main,footer){width:min(1440px,95%)}
+  #stage.together{grid-template-columns:minmax(0,1000px) minmax(330px,29%);gap:clamp(16px,1.8vw,26px);justify-content:center}
+}
+@media(max-width:1059px){.tools .glow{order:3;justify-content:center;width:100%}}
+@media(max-width:405px){.tools .seg button svg{display:none}.seg button{white-space:normal}}
 </style>
 </head>
 <body>
@@ -532,9 +542,9 @@ const records=samples.map(([id,name,type,desc,ping])=>({id,name,type,desc,ping})
 const byId=id=>records.find(r=>r.id===id)
 const demo='https://shimano.invalid/demo'
 const key='shimano-demo-v1'
-let data={design:'',names:{},stars:['alex','studio'],blocked:[],level:65,animation:true,beep:false,accent:{},light:false}
+let data={design:'A',names:{},stars:['alex','studio'],blocked:[],level:65,animation:true,beep:false,accent:{},light:false}
 try { Object.assign(data,JSON.parse(localStorage.getItem(key)||'{}')) } catch {}
-let first=data.design||'A',second=first==='D'?'A':'D',view='main',compare=false,page='home',floating=false,selected='alex',privacy=false,screenNo=1,modalTheme=first,toastTimer,ctx
+let first=data.design||'A',second=first==='D'?'A':'D',view='both',compare=false,page='home',floating=false,selected='alex',privacy=false,screenNo=1,modalTheme=first,toastTimer,ctx
 let logs=[], active=[]
 function session(id,mins){const start=Date.now();return {id,start,until:start+mins*60000,mins,mouse:false,key:false,sound:false}}
 // Show a sample only on first open. Reloading never restores a session.
@@ -570,7 +580,7 @@ function chrome(){
  document.body.classList.toggle('still',!data.animation)
  $('#head').innerHTML=`<div class="mast"><div class="word">${logo}<h1>TailScale RDP <em>Shimano</em></h1></div><p>Interactieve demo · geen echte verbinding</p><div class="row">${btn('mode',data.light?'moon':'sun','','icon','Wissel lichte en donkere werkruimte')}${btn('help','circle-help','','icon','Uitleg en sneltoetsen')}</div></div>`
  $('#bar').innerHTML=`<nav class="skins" aria-label="Kies ontwerp">${Object.entries(themes).map(([t,[label]])=>`<button ${attrs(t)} class="skin ${first===t?'chosen':''}" data-do="theme:${t}" ${pressed(first===t)}><b>${t}</b><span>${label}</span>${data.design===t?icon('heart',15):'<i></i>'}</button>`).join('')}</nav>
- <div class="tools"><div class="seg">${chip('view:main','Hoofdvenster',view==='main','panels-top-left')}${chip('view:guest','Gastvenster',view==='guest','panel-top')}</div>${glow()}<div class="row">${!compare?star(first):''}${btn('compare','columns-2',compare?'Eén ontwerp':'Vergelijken',compare?'chosen':'','',pressed(compare))}</div></div>`
+ <div class="tools"><div class="seg">${chip('view:both','Samen',view==='both','layout-grid')}${chip('view:main','Hoofdvenster',view==='main','panels-top-left')}${chip('view:guest','Gastvenster',view==='guest','panel-top')}</div>${glow()}<div class="row">${!compare?star(first):''}${btn('compare','columns-2',compare?'Eén ontwerp':'Vergelijken',compare?'chosen':'','',pressed(compare))}</div></div>`
  $('#foot').innerHTML=`<div class="row">${btn('simulate','user-round-plus','Simuleer aanvraag','sim')}${btn('reset','rotate-ccw','Herstart demo','','Herstart de sessies. Je voorkeuren blijven bewaard.')}</div><div class="row">${btn('help','keyboard','Sneltoetsen')}${btn('export','copy','Kopieer keuze')}</div>`
 }
 function nav(t){
@@ -640,13 +650,13 @@ function pane(t,pos){
  return `<div class="pane" ${attrs(t)}>${compare?`<div class="row compareHead">${selectTheme(t,pos)}${star(t)}</div>`:''}${app(t,view==='guest')}</div>`
 }
 function render(){
- const old=document.activeElement,focus=old?.dataset.do,side=old?.closest('.pane')?.dataset.skin,field=old?.dataset.action,wasFloat=!!old?.closest('#float')
+ const old=document.activeElement,focus=old?.dataset.do,wasMini=!!old?.closest('.mini'),side=old?.closest('.pane')?.dataset.skin,field=old?.dataset.action,wasFloat=!!old?.closest('#float')
  chrome()
- $('#stage').className=(compare?'compare ':'')+(view==='guest'?'compact':'')
- $('#stage').innerHTML=pane(first,'left')+(compare?pane(second,'right'):'')+(floating&&view==='main'?`<aside id="float" ${attrs(first)}><div class="grip">${icon('grip-horizontal')} Zwevend voorbeeld ${btn('float','x','','icon','Sluiten')}</div>${app(first,true)}</aside>`:'')
+ $('#stage').className=(compare?'compare ':'')+(view==='guest'?'compact':view==='both'?'together':'')
+ $('#stage').innerHTML=pane(first,'left')+(compare?pane(second,'right'):view==='both'?`<div class="pane buddy" ${attrs(first)}>${app(first,true)}</div>`:'')+(floating&&view==='main'?`<aside id="float" ${attrs(first)}><div class="grip">${icon('grip-horizontal')} Zwevend voorbeeld ${btn('float','x','','icon','Sluiten')}</div>${app(first,true)}</aside>`:'')
  if($('#float')&&floatPos)moveFloat(...floatPos)
  if(!dialog.open){
- const target=(focus||field)&&$$('button,select,input').find(b=>(focus?b.dataset.do===focus:b.dataset.action===field)&&b.closest('.pane')?.dataset.skin===side&&!!b.closest('#float')===wasFloat)
+ const target=(focus||field)&&$$('button,select,input').find(b=>(focus?b.dataset.do===focus:b.dataset.action===field)&&b.closest('.pane')?.dataset.skin===side&&!!b.closest('#float')===wasFloat&&!!b.closest('.mini')===wasMini)
  if(target)target.focus({preventScroll:true})
 }
  updateTime()
@@ -710,9 +720,9 @@ function act(action,t){
  switch(a){
  case 'theme': if(x===second)second=first;first=x;break
  case 'best':data.design=data.design===t?'':t;save();notify(data.design?themes[t][0]+' opgeslagen als favoriet':'Ontwerpfavoriet verwijderd');break
- case 'compare':compare=!compare;floating=false;break
- case 'view':view=x;floating=false;break
- case 'float':floating=!floating;break
+ case 'compare':compare=!compare;floating=false;if(view==='both')view='main';break
+ case 'view':view=x;if(view==='both')compare=false;floating=false;break
+ case 'float':view='main';floating=!floating;break
  case 'mode':data.light=!data.light;save();break
  case 'tab':page=x;break
  case 'pick':selected=x;break

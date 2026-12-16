@@ -27,7 +27,7 @@ float toggleAnim = 0.0f;
 bool userResized = false;
 LARGE_INTEGER animLastQpc{}, animQpcFreq{};
 bool tsCopied = false, directCopied = false, tsAiCopied = false, dirAiCopied = false;
-bool hasFetched = false;
+bool hasFetched = false, offlinePreview = false;
 std::optional<bool> pending;
 bool discovering = false, stalePeers = false;
 std::vector<Peer> peers;
@@ -109,7 +109,7 @@ static int hitControl(POINT pt) {
         const auto &c = controls[id];
         if (!c.visible || !PtInRect(&c.rect, pt)) continue;
         if (c.scrollable && (pt.y < px(kHeaderH) || pt.y >= px(height - kFooterH))) continue;
-        if (c.scrollable && id < FirstPeer && pt.y >= pxf(82 + currentCardH) - scrollY) continue;
+        if (c.scrollable && id < FirstPeer && pt.y >= pxf(kCardTop + currentCardH) - scrollY) continue;
         return id;
     }
     return 0;
@@ -120,7 +120,7 @@ static LRESULT onCreate(HWND w) {
     dpi = GetDpiForWindow(w);
     ensureD2D();
     colors();
-    shareTab = loadShareTab();
+    shareTab = offlinePreview ? ShareTab::Tailscale : loadShareTab();
     currentCardH = (shareTab == ShareTab::Tailscale) ? 120.0f : 72.0f;
     targetCardH = currentCardH;
     toggleAnim = model.directEnabled ? 1.0f : 0.0f;
@@ -140,7 +140,26 @@ static LRESULT onCreate(HWND w) {
     resetRenderCache();
     hasFetched = false;
     fonts();
-    model.remoteUnlock = serviceInstalled();
+    // The local design preview never starts a host, polls its API or runs discovery.
+    if (offlinePreview) {
+        hasFetched = true;
+        model.name = L"Studio PC";
+        model.deviceType = "desktop";
+        model.url = L"https://shimano.invalid/demo";
+        model.displays = 1;
+        model.reachable = true;
+        for (auto name : {L"Studio Mac", L"Travel Laptop"}) {
+            Peer peer;
+            peer.name = name;
+            peer.networkPath = "direct";
+            peer.latencyMs = peers.empty() ? 12 : 24;
+            peers.push_back(peer);
+        }
+        render(true);
+        set(StatusLabel, L"Demo");
+        return 0;
+    }
+    model.remoteUnlock = false;
     render(true);
     SetTimer(w, 1, 2000, nullptr);
     SetTimer(w, 3, 8000, nullptr);
@@ -195,6 +214,7 @@ static LRESULT onLeftButtonUp(HWND w, LPARAM b) {
     if (GetCapture() == w) ReleaseCapture();
     hovered = hitControl(pt);
     InvalidateRect(w, nullptr, FALSE);
+    if (offlinePreview && id != WinCloseBtn && id != WinMinBtn) return 0;
     if (relayIdx >= 0) {
         if (relayIdx == hitPeerRelay(pt)) openTroubleshootingDocs();
         return 0;
@@ -411,6 +431,7 @@ LRESULT CALLBACK proc(HWND w, UINT msg, WPARAM a, LPARAM b) {
         return 0;
     }
     case WM_TIMER:
+        if (offlinePreview) return 0;
         return handlePanelTimer(w, a);
     case WM_DESTROY:
         for (UINT_PTR tid : {1u, 2u, 3u, 4u, 5u, 6u, 7u, 8u, 9u, 11u, 12u, 13u, 14u})
@@ -429,7 +450,7 @@ LRESULT CALLBACK proc(HWND w, UINT msg, WPARAM a, LPARAM b) {
         PostQuitMessage(0);
         return 0;
     }
-    if (msg >= WM_APP)
+    if (!offlinePreview && msg >= WM_APP)
         return handlePanelAppMessage(w, msg, a, b);
     return DefWindowProcW(w, msg, a, b);
 }
@@ -446,7 +467,9 @@ int runPanel(HINSTANCE instance, std::wstring_view argStr, int show) {
     else if (argStr.find(L"--show-vdd-guide") != std::wstring_view::npos)
         startupShowVddGuide = true;
 
-    std::wstring mutexName = panel::isIsolated()
+    offlinePreview = argStr == L"--panel-preview";
+    std::wstring mutexName = offlinePreview ? L"Local\\Shimano.PanelPreview." + std::to_wstring(GetCurrentProcessId())
+        : panel::isIsolated()
         ? (L"Local\\TailRemote.NativePanel." + std::to_wstring(panel::apiPort()))
         : L"Local\\TailRemote.NativePanel";
     HANDLE mutex = CreateMutexW(nullptr, FALSE, mutexName.c_str());
@@ -537,6 +560,7 @@ int runPanel(HINSTANCE instance, std::wstring_view argStr, int show) {
             continue;
         }
         if (msg.message == WM_KEYDOWN && msg.wParam == VK_F5) {
+            if (offlinePreview) continue;
             refresh();
             beginDiscovery();
             continue;

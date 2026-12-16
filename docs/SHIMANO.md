@@ -5,9 +5,9 @@ The native builds and the standalone mockup have separate controls. Use the [Shi
 ## Local checks
 
 - Run `pwsh -NoProfile -File scripts/Verify-Project.ps1` with Node.js 22.14 or newer and PowerShell 7.6. For the Swift build and native tests, use the macOS section in the README.
-- On Windows, the build script also runs `test_input.exe` and the offline controls smoke test. Run `TailRemote.exe --controls-preview` for the local example only.
+- On Windows, the build script also runs `test_input.exe` and the offline controls smoke test. Inspect `TailRemote.exe --panel-preview` and `TailRemote.exe --controls-preview` offline. Check for the same skyline in both windows, the Demo badge in the main window and two switches initially off in the guest window. Close the previews and verify the host is unaffected.
 - On macOS check the app identity and signature using `codesign --verify --deep --strict "macos/.build/TailScale RDP Shimano.app"`. Ad hoc signing is for local testing.
-- To compare designs, download the [HTML demo](Shimano-Neon_16-12_2313.html) and open it in a browser. Deny network requests while testing. Check both panes, narrow windows, keyboard focus, reduced motion and reconnect after timeout.
+- Check that **Samen** shows two Night City windows sharing the same simulation by default. To compare designs, download the [HTML demo](Shimano-Neon_16-12_2313.html) and open it in a browser. Deny network requests while testing. Check both panes, narrow windows, keyboard focus, reduced motion and reconnect after timeout.
 
 ## Acceptance on two trusted devices
 

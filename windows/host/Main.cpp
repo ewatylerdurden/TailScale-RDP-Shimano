@@ -292,6 +292,7 @@ LRESULT CALLBACK messages(HWND window, UINT msg, WPARAM w, LPARAM l) {
 int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR args, int show) {
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     const std::wstring_view mode(args ? args : L"");
+    if (mode == L"--panel-preview") return tv::runPanel(instance, mode, show);
     if (mode == L"--controls-test" || mode == L"--controls-preview") {
         tv::Input dummy(RECT{});
         std::atomic_bool stop{false};
