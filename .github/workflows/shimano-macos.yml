@@ -44,14 +44,37 @@ jobs:
           cmp macos/Packaging/TailRemote.icns "$app/Contents/Resources/TailRemote.icns"
           test ! -e "$app/Contents/Library/LaunchDaemons/com.reddawn.tailremote.daemon.plist"
           codesign --verify --deep --strict "$app"
-          ditto -c -k --keepParent "$app" TailScale-RDP-Shimano-macOS-arm64.zip
-          shasum -a 256 TailScale-RDP-Shimano-macOS-arm64.zip | tee SHA256SUMS
-      - name: Save app
+      - name: Create and test the drag-to-install disk image
+        shell: bash
+        run: |
+          set -euo pipefail
+          name="TailScale RDP Shimano"
+          image="TailScale-RDP-Shimano-macOS-arm64.dmg"
+          app="macos/.build/$name.app"
+          work=$(mktemp -d "$RUNNER_TEMP/shimano.XXXXXXXX")
+          mkdir "$work/source" "$work/volume"
+          ditto "$app" "$work/source/$name.app"
+          ln -s /Applications "$work/source/Applications"
+          hdiutil create -volname "$name" -srcfolder "$work/source" -fs HFS+ -format UDZO "$image"
+          hdiutil verify "$image"
+          hdiutil attach -readonly -nobrowse -mountpoint "$work/volume" "$image"
+          trap 'hdiutil detach "$work/volume"' EXIT
+          test "$(readlink "$work/volume/Applications")" = /Applications
+          # Simulate dragging the bundle out without writing to the runner's /Applications.
+          ditto "$work/volume/$name.app" "$work/$name.app"
+          hdiutil detach "$work/volume"
+          trap - EXIT
+          test -x "$work/$name.app/Contents/MacOS/TailRemote"
+          cmp "$app/Contents/MacOS/TailRemote" "$work/$name.app/Contents/MacOS/TailRemote"
+          cmp "$app/Contents/Resources/Web/index.html" "$work/$name.app/Contents/Resources/Web/index.html"
+          codesign --verify --deep --strict "$work/$name.app"
+          shasum -a 256 "$image" | tee SHA256SUMS
+      - name: Save the macOS disk image
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: Shimano-macOS-arm64
           path: |
-            TailScale-RDP-Shimano-macOS-arm64.zip
+            TailScale-RDP-Shimano-macOS-arm64.dmg
             SHA256SUMS
           if-no-files-found: error
           retention-days: 7
