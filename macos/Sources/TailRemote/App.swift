@@ -8,7 +8,7 @@ import ServiceManagement
 enum TailRemoteApp {
     static func main() {
         if CommandLine.arguments.contains("--daemon") {
-            PrivilegedInputDaemon.run()
+            return // Remote Unlock is not part of this guest build.
         }
         if TailRemoteCLI.shouldHandle(CommandLine.arguments) {
             TailRemoteCLI.run(CommandLine.arguments)
@@ -57,23 +57,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             .paramDescriptor(forKeyword: AEKeyword(keyAEPropData))?.enumCodeValue == AEKeyword(keyAELaunchedAsLogInItem)
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         statusItem.button?.image = Self.makeStatusBarIcon()
-        statusItem.button?.toolTip = "TailRemote"
+        statusItem.button?.toolTip = "TailScale RDP Shimano"
         let menu = NSMenu()
         menu.delegate = self
         statusItem.menu = menu
 
-        let defaults = UserDefaults.standard
-        if !uiTestMode && !defaults.bool(forKey: "ConfiguredLoginItem") {
-            let loginItem = SMAppService.mainApp
-            do {
-                if loginItem.status != .enabled && loginItem.status != .requiresApproval {
-                    try loginItem.register()
-                }
-                defaults.set(true, forKey: "ConfiguredLoginItem")
-            } catch {
-                NSLog("TailRemote login item: %@", error.localizedDescription)
-            }
-        }
+        // Launch at login is an explicit choice in the Shimano settings.
 
         let resources = Bundle.main.resourceURL!.appendingPathComponent("Web")
         server = HostHTTPServer(
@@ -82,24 +71,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             handler: { [host] request in
                 await host.handle(request)
             },
-            createUpload: { [host] filename, destination, relativePath, transferId, isDirectory, destinationPath in
-                try await MainActor.run {
-                    try host.transfer.createUploadFileWithLease(
-                        filename: filename,
-                        destination: destination,
-                        relativePath: relativePath,
-                        transferId: transferId,
-                        isDirectory: isDirectory,
-                        destinationPath: destinationPath
-                    )
-                }
+            createUpload: { _, _, _, _, _, _ in
+                throw PlatformError("Guest file transfer is disabled.", status: 403)
             },
-            downloadLookup: { [host] token in
-                await MainActor.run {
-                    guard let entry = host.transfer.download(for: token) else { return nil }
-                    return (entry.url, entry.name)
-                }
-            }
+            downloadLookup: { _ in nil }
         )
         host.onDirectConfigChanged = { [server] config, done in
             guard let server else { done(nil); return }
@@ -723,7 +698,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             return true
         }
         image.isTemplate = true
-        image.accessibilityDescription = "TailRemote"
+        image.accessibilityDescription = "TailScale RDP Shimano"
         return image
     }
 }

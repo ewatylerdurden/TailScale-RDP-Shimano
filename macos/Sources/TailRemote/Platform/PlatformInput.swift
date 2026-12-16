@@ -79,13 +79,15 @@ enum BinaryInputFrame: Equatable {
 
 @MainActor
 final class PlatformInputSession: NSObject {
-    private let sessionID = UUID().uuidString
+    // Tag locally posted events so guest clicks cannot enable other permissions.
+    static let eventMarker: Int64 = 0x5348494D414E4F
+    private var allowMouse = false
+    private var allowKeyboard = false
     private var display: CGDirectDisplayID
     private var bounds: CGRect
     private var keysDown: [CGKeyCode] = []
     private var buttonsDown: [Int64] = []
     private var pinchLocation: CGPoint?
-    private var forwardedToDaemon = false
     private var lastPointerSeq: UInt32 = 0
     private var hasPointerSeq = false
     private var lastPointerLocation: CGPoint?
@@ -98,7 +100,10 @@ final class PlatformInputSession: NSObject {
     init(display: CGDirectDisplayID) {
         self.display = display
         bounds = CGDisplayBounds(display)
-        postEvent = { $0.post(tap: .cghidEventTap) }
+        postEvent = {
+            $0.setIntegerValueField(.eventSourceUserData, value: PlatformInputSession.eventMarker)
+            $0.post(tap: .cghidEventTap)
+        }
         super.init()
         NotificationCenter.default.addObserver(self, selector: #selector(updateBounds),
             name: NSApplication.didChangeScreenParametersNotification, object: nil)
@@ -122,16 +127,31 @@ final class PlatformInputSession: NSObject {
         bounds = CGDisplayBounds(newDisplay)
     }
 
+    func setGuestAccess(mouse: Bool, keyboard: Bool) {
+        if allowMouse && !mouse { releasePointer() }
+        if allowKeyboard && !keyboard { releaseKeys() }
+        allowMouse = mouse
+        allowKeyboard = keyboard
+    }
+
     func releaseHeld() {
-        if let pinchLocation { postMagnify(at: pinchLocation, phase: 4, amount: 0) }
-        pinchLocation = nil
+        releaseKeys()
+        releasePointer()
+    }
+
+    private func releaseKeys() {
         for key in keysDown {
             let event = CGEvent(keyboardEventSource: nil, virtualKey: key, keyDown: false)
             if Self.modifierKeys.contains(key) { event?.type = .flagsChanged }
             event?.flags = []
-            event?.post(tap: .cghidEventTap)
+            if let event { postEvent(event) }
         }
         keysDown.removeAll()
+    }
+
+    private func releasePointer() {
+        if let pinchLocation { postMagnify(at: pinchLocation, phase: 4, amount: 0) }
+        pinchLocation = nil
         if !buttonsDown.isEmpty, let point = CGEvent(source: nil)?.location ?? lastPointerLocation {
             for buttonNumber in buttonsDown {
                 let up: CGEventType = buttonNumber == 0 ? .leftMouseUp : buttonNumber == 1 ? .rightMouseUp : .otherMouseUp
@@ -141,17 +161,12 @@ final class PlatformInputSession: NSObject {
             }
         }
         buttonsDown.removeAll()
-        if forwardedToDaemon {
-            forwardedToDaemon = false
-            PrivilegedInputClient.shared.release(sessionID: sessionID)
-        }
     }
 
     /// The session selects the display. Coordinates are normalized within its captured image.
     func handle(_ data: Data) {
-        if IsSecureEventInputEnabled(),
-           PrivilegedInputClient.shared.forward(sessionID: sessionID, display: display, data: data) {
-            forwardedToDaemon = true
+        guard !IsSecureEventInputEnabled() else {
+            releaseHeld()
             return
         }
         handleDirect(data)
@@ -161,10 +176,19 @@ final class PlatformInputSession: NSObject {
         guard let first = data.first else { return }
         if first != 0x7B {
             guard let frame = BinaryInputFrame.decode(data) else { return }
+            switch frame {
+            case .key: guard allowKeyboard else { return }
+            case .mouseMove, .mouseButton, .wheel: guard allowMouse else { return }
+            }
             handleBinary(frame)
             return
         }
         guard let message = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return }
+        switch message["type"] as? String {
+        case "pointer", "wheel", "magnify": guard allowMouse else { return }
+        case "key", "text": guard allowKeyboard else { return }
+        default: return
+        }
         switch message["type"] as? String {
         case "pointer":
             guard let nx = message["x"] as? Double,
@@ -235,7 +259,7 @@ final class PlatformInputSession: NSObject {
                 }
                 event.setIntegerValueField(.mouseEventClickState, value: Int64(message["clickCount"] as? Int ?? 1))
             }
-            event.flags = flags(from: message)
+            event.flags = allowKeyboard ? flags(from: message) : []
             postEvent(event)
 
         case "magnify":
@@ -261,7 +285,7 @@ final class PlatformInputSession: NSObject {
                   let event = CGEvent(scrollWheelEvent2Source: nil, units: .pixel, wheelCount: 2,
                                       wheel1: wheelDelta(dy), wheel2: wheelDelta(dx), wheel3: 0) else { return }
             event.location = point
-            event.flags = flags(from: message)
+            event.flags = allowKeyboard ? flags(from: message) : []
             postEvent(event)
 
         case "key":
@@ -282,7 +306,7 @@ final class PlatformInputSession: NSObject {
                     guard let event = CGEvent(keyboardEventSource: nil, virtualKey: 0, keyDown: down) else { return }
                     event.flags = []
                     event.keyboardSetUnicodeString(stringLength: units.count, unicodeString: units)
-                    event.post(tap: .cghidEventTap)
+                    postEvent(event)
                 }
             }
         default:
@@ -335,7 +359,7 @@ final class PlatformInputSession: NSObject {
                 deltaX: deltaX,
                 deltaY: deltaY
             ) else { return }
-            event.flags = flags(fromBits: Int(mods))
+            event.flags = allowKeyboard ? flags(fromBits: Int(mods)) : []
             postEvent(event)
 
         case .mouseButton(let down, let mods, let buttonCode, let xRaw, let yRaw, let seq):
@@ -370,7 +394,7 @@ final class PlatformInputSession: NSObject {
             }
             guard let event = Self.makeMouseEvent(type: type, point: point, cgButtonNumber: buttonNumber) else { return }
             event.setIntegerValueField(.mouseEventClickState, value: lastClickCount)
-            event.flags = flags(fromBits: Int(mods))
+            event.flags = allowKeyboard ? flags(fromBits: Int(mods)) : []
             postEvent(event)
 
         case .wheel(let mods, let isPixel, let hasCoords, let xRaw, let yRaw, let dx, let dy):
@@ -390,7 +414,7 @@ final class PlatformInputSession: NSObject {
             if let location {
                 event.location = location
             }
-            event.flags = flags(fromBits: Int(mods))
+            event.flags = allowKeyboard ? flags(fromBits: Int(mods)) : []
             postEvent(event)
 
         case .key(let down, let mods, let isRepeat, let code):
@@ -491,7 +515,7 @@ final class PlatformInputSession: NSObject {
         event.setIntegerValueField(CGEventField(rawValue: 110)!, value: 8)
         event.setIntegerValueField(CGEventField(rawValue: 132)!, value: phase)
         event.setDoubleValueField(CGEventField(rawValue: 113)!, value: amount)
-        event.post(tap: .cghidEventTap)
+        postEvent(event)
     }
 
     private func point(normalizedX x: Double, normalizedY y: Double) -> CGPoint? {

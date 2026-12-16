@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-set(TAILREMOTE_VERSION "2.0.0" CACHE STRING "Release version (e.g. 1.0.2 or v1.0.2)")
+set(TAILREMOTE_VERSION "2.2.0-shimano" CACHE STRING "Release version (e.g. 1.0.2 or v1.0.2)")
 string(REGEX REPLACE "^[vV]" "" _tv_ver "${TAILREMOTE_VERSION}")
 if(_tv_ver MATCHES "^([0-9]+\\.[0-9]+\\.[0-9]+)")
   set(TV_NUMERIC_VERSION "${CMAKE_MATCH_1}")
@@ -65,13 +65,15 @@ add_library(media STATIC
   host/media/Encoder.cpp
   host/media/EncoderSelection.cpp
 )
+if(MSVC)
 target_sources(media INTERFACE $<TARGET_OBJECTS:noeh_stubs>)
+endif()
 target_include_directories(media PUBLIC host host/json)
 target_compile_definitions(media PUBLIC NOMINMAX WIN32_LEAN_AND_MEAN UNICODE _UNICODE)
 if(MSVC)
   target_link_options(media PUBLIC $<$<NOT:$<CONFIG:Debug>>:/NODEFAULTLIB:libucrt.lib>)
 endif()
-target_link_libraries(media PUBLIC $<$<NOT:$<CONFIG:Debug>>:ucrt.lib> advapi32 d3d11 d3dcompiler dxgi shcore windowsapp mfplat mfuuid ole32 oleaut32)
+target_link_libraries(media PUBLIC $<$<AND:$<BOOL:${MSVC}>,$<NOT:$<CONFIG:Debug>>>:ucrt.lib> advapi32 d3d11 d3dcompiler dxgi shcore windowsapp mfplat mfuuid ole32 oleaut32)
 
 set(TAILRTC_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 set(TAILRTC_DTLS_SERVER_ONLY ON CACHE BOOL "" FORCE)
@@ -88,7 +90,12 @@ add_library(rtc STATIC
 target_include_directories(rtc PRIVATE ../shared)
 set_target_properties(rtc PROPERTIES C_STANDARD 11 C_STANDARD_REQUIRED ON)
 target_compile_definitions(rtc PUBLIC _WIN32_WINNT=0x0A00)
+if(MSVC)
 target_compile_options(rtc PUBLIC /utf-8)
+else()
+target_compile_options(tailrtc PRIVATE -Wno-error)
+target_compile_options(media PUBLIC -fms-extensions)
+endif()
 target_link_libraries(rtc PUBLIC media tailrtc ws2_32 iphlpapi
   ole32 oleaut32 crypt32 bcrypt advapi32 shell32 user32 gdi32 shlwapi uuid mf mfplat mfuuid d3dcompiler dwmapi winmm)
 
@@ -151,6 +158,9 @@ add_library(host STATIC
 )
 target_link_libraries(host PUBLIC rtc winhttp wtsapi32 wintrust version setupapi cfgmgr32 newdev windowscodecs powrprof)
 
+if(MINGW)
+add_link_options(-static)
+endif()
 add_executable(TailRemote WIN32
   host/Main.cpp
   Packaging/Icon.rc
@@ -172,7 +182,10 @@ add_executable(TailRemote WIN32
   installer/InstallerWorker.cpp
   installer/LzmaBcj.c
 )
-tv_add_version_rc(TailRemote "TailRemote" "TailRemote" "TailRemote.exe")
+if(MINGW)
+target_link_options(TailRemote PRIVATE -municode)
+endif()
+tv_add_version_rc(TailRemote "TailScale RDP Shimano" "TailRemote" "TailRemote.exe")
 target_include_directories(TailRemote PRIVATE host panel installer ../shared)
 target_link_libraries(TailRemote PRIVATE host comctl32 d2d1 dwrite uiautomationcore)
 
@@ -251,13 +264,13 @@ if(TAILREMOTE_BUILD_TESTS)
   target_link_libraries(test_direct_network PRIVATE host)
   add_test(NAME test_direct_network COMMAND test_direct_network)
 
-  add_executable(test_input tests/test_input.cpp host/rtc/Input.cpp host/json/Json.cpp $<TARGET_OBJECTS:noeh_stubs>)
+  add_executable(test_input tests/test_input.cpp host/rtc/Input.cpp host/json/Json.cpp $<$<BOOL:${MSVC}>:$<TARGET_OBJECTS:noeh_stubs>>)
   target_include_directories(test_input PRIVATE host host/json)
   target_compile_definitions(test_input PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN UNICODE _UNICODE _WIN32_WINNT=0x0A00)
   if(MSVC)
     target_link_options(test_input PRIVATE $<$<NOT:$<CONFIG:Debug>>:/NODEFAULTLIB:libucrt.lib>)
   endif()
-  target_link_libraries(test_input PRIVATE $<$<NOT:$<CONFIG:Debug>>:ucrt.lib> user32)
+  target_link_libraries(test_input PRIVATE $<$<AND:$<BOOL:${MSVC}>,$<NOT:$<CONFIG:Debug>>>:ucrt.lib> user32)
   add_test(NAME test_input COMMAND test_input)
 
   add_executable(test_virtual_display_mode tests/test_virtual_display_mode.cpp)
@@ -281,4 +294,8 @@ if(TAILREMOTE_BUILD_TESTS)
       target_compile_options(${_tv_test} PRIVATE /utf-8)
     endforeach()
   endif()
+endif()
+
+if(MINGW)
+  target_compile_definitions(host PUBLIC WICBitmapInterpolationModeHighQualityCubic=WICBitmapInterpolationModeCubic)
 endif()

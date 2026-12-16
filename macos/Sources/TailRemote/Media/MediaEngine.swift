@@ -186,7 +186,7 @@ final class MediaEngine {
     }
 
     func answer(sdp: String, displayID: CGDirectDisplayID, fps: Int, maxBitrateMbps: Int? = nil, showCursor: Bool = false, codec: String?,
-                preferredCodec: String? = nil, hevcLevel: Int? = nil, maxCaptureSize: (width: Int, height: Int)? = nil, audio: Bool, hostIPs: [String], viewer: TSAccess.Node?, direct: Bool = false, switchDirection: Bool, trace: Bool = false) async throws -> (sessionID: String, sdp: String) {
+                preferredCodec: String? = nil, hevcLevel: Int? = nil, maxCaptureSize: (width: Int, height: Int)? = nil, audio: Bool, hostIPs: [String], viewer: TSAccess.Node?, direct: Bool = false, switchDirection: Bool, trace: Bool = false, peerAddress: String? = nil) async throws -> (sessionID: String, sdp: String) {
         let id = UUID().uuidString
         let transport = try backend.makeSession()
         let capture = MediaCapture(transport: transport)
@@ -202,6 +202,7 @@ final class MediaEngine {
             viewer: viewer,
             direct: direct
         )
+        session.setPeerLabel(viewer?.DNSName ?? peerAddress ?? "Direct connection")
         session.didFinish = { [weak self] in Task { @MainActor in self?.close(sessionID: id) } }
         session.didCaptureStop = { [weak self] in self?.scheduleCaptureRestart() }
         session.didStart = { [weak self] in self?.lastSessionError = nil }
@@ -356,6 +357,8 @@ private final class ActiveSession {
     let viewer: TSAccess.Node?
     let direct: Bool
     private let controls: PlatformInputSession
+    private var guestPanel: GuestPanel?
+    private var peerLabel = "Guest"
 
     var didFinish: (() -> Void)?
     var didCaptureStop: (() -> Void)?
@@ -378,6 +381,8 @@ private final class ActiveSession {
         self.direct = direct
         self.controls = PlatformInputSession(display: displayID)
     }
+
+    func setPeerLabel(_ label: String) { peerLabel = label }
 
     func setDisplay(_ newDisplayID: CGDirectDisplayID) {
         displayID = newDisplayID
@@ -527,6 +532,10 @@ private final class ActiveSession {
         transport.onConnected = { [weak self] in
             guard let self, !self.closed, !self.connected else { return }
             self.connected = true
+            self.guestPanel = GuestPanel(peer: self.peerLabel, controls: self.controls) { [weak self] in
+                self?.sendMessage("session-ended")
+                self?.didFinish?()
+            }
             self.startCursorPolling()
             if self.captureStarted {
                 self.capture.requestKeyframe()
@@ -534,6 +543,7 @@ private final class ActiveSession {
             }
         }
         transport.onDisconnected = { [weak self] in
+            self?.guestPanel?.dismiss()
             self?.didFinish?()
         }
         transport.onDataChannelMessage = { [weak self] data in
@@ -564,6 +574,8 @@ private final class ActiveSession {
         prepareTask = nil
         cursorTask?.cancel()
         cursorTask = nil
+        guestPanel?.dismiss()
+        guestPanel = nil
         controls.releaseHeld()
         capture.stop()
         transport.close()

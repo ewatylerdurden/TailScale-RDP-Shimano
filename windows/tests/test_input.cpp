@@ -86,6 +86,7 @@ void assertScanKey(Input& input, RecordedSink& sink, std::string_view code, WORD
 void testScanCodeMapping() {
     RecordedSink sink;
     Input input(RECT{0, 0, 1920, 1080}, &RecordedSink::callback, &sink);
+    input.setAccess(true, true);
 
     // Letters, digits, numpad digits, function keys
     assertScanKey(input, sink, "KeyA", 0x1E, false);
@@ -192,6 +193,7 @@ void testScanCodeMapping() {
 void testHeldKeysRepeatReleaseAndMalformed() {
     RecordedSink sink;
     Input input(RECT{0, 0, 1920, 1080}, &RecordedSink::callback, &sink);
+    input.setAccess(true, true);
 
     // Invalid / unmapped codes dropped cleanly
     for (std::string_view bad : {"", "Unidentified", "F0", "F01", "F25", "Key1", "DigitA", "NumpadA", "UnknownKey"}) {
@@ -289,6 +291,7 @@ std::string makeJsonMouseButton(bool down, int button) {
 void testMouseButtonsAndXButtons() {
     RecordedSink sink;
     Input input(RECT{0, 0, 1920, 1080}, &RecordedSink::callback, &sink);
+    input.setAccess(true, true);
 
     struct ExpectedButton {
         int button;
@@ -417,6 +420,7 @@ std::wstring pressAndTranslate(Input& input, RecordedSink& sink, HKL hkl, std::s
 void testLayoutTranslationMatrix() {
     RecordedSink sink;
     Input input(RECT{0, 0, 1920, 1080}, &RecordedSink::callback, &sink);
+    input.setAccess(true, true);
 
     // Spanish (Spain) 0000040A
     {
@@ -548,6 +552,7 @@ void testLiveSendInput() {
 
     const HKL origLayout = GetKeyboardLayout(0);
     Input input(RECT{0, 0, 1920, 1080});
+    input.setAccess(true, true);
     struct Guard {
         Input* in;
         HKL orig;
@@ -640,6 +645,38 @@ void testLiveSendInput() {
 } // namespace
 
 int main(int argc, char** argv) {
+    RecordedSink sink;
+    Input input(RECT{0, 0, 1920, 1080}, &RecordedSink::callback, &sink);
+    const auto key = makeBinaryKey(true, "KeyA");
+    const uint8_t move[10] = {1};
+    auto send = [&] {
+        input.receiveBinary(key.data(), key.size());
+        input.receiveBinary(move, sizeof(move));
+        input.receive(R"({"type":"text","text":"T"})");
+        input.receive(R"({"type":"pointer","action":"down","button":0,"x":0,"y":0})");
+        input.receive(R"({"type":"wheel","dy":120,"x":0,"y":0})");
+    };
+    send();
+    CHECK(sink.events.empty());
+    input.setAccess(true, false);
+    send();
+    CHECK(sink.events.size() == 5);
+    for (auto e : sink.events) CHECK(e.type == INPUT_MOUSE);
+    sink.clear();
+    input.setAccess(false, true);
+    CHECK(sink.events.size() == 1 && sink.events[0].mi.dwFlags == MOUSEEVENTF_LEFTUP);
+    sink.clear();
+    send();
+    CHECK(sink.events.size() == 3);
+    for (auto e : sink.events) CHECK(e.type == INPUT_KEYBOARD);
+    sink.clear();
+    input.setAccess(false, false);
+    CHECK(sink.events.size() == 1 && (sink.events[0].ki.dwFlags & KEYEVENTF_KEYUP));
+    sink.clear();
+    input.disconnect();
+    input.setAccess(true, true);
+    send();
+    CHECK(sink.events.empty());
     testScanCodeMapping();
     testHeldKeysRepeatReleaseAndMalformed();
     testMouseButtonsAndXButtons();

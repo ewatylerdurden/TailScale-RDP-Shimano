@@ -4,6 +4,29 @@ import { t } from './i18n.js';
 
 const $ = (id) => document.getElementById(id);
 
+const themes = [
+  ['city', 'Night City'], ['samurai', 'Cyber Samurai'], ['grid', 'Neon Grid'],
+  ['ghost', 'Ghost Protocol'], ['acid', 'Acid Terminal'],
+];
+const themeKey = 'shimano.viewer.theme';
+export function initShimanoTheme() {
+  let stored;
+  try { stored = localStorage.getItem(themeKey); } catch {}
+  document.documentElement.dataset.theme = themes.find(([id]) => id === stored)?.[0] || 'city';
+}
+
+function appearance(parent) {
+  selectField(parent, 'Theme', themes, document.documentElement.dataset.theme, (id) => {
+    document.documentElement.dataset.theme = id;
+    try { localStorage.setItem(themeKey, id); } catch {}
+  });
+  const source = el('a', 'Shimano source code · AGPL-3.0', 'sourceLink');
+  source.href = 'https://github.com/ewatylerdurden/TailScale-RDP-Shimano';
+  source.target = '_blank';
+  source.rel = 'noopener noreferrer';
+  parent.append(source);
+}
+
 export function formatNetworkPath(path) {
   if (!path) return '';
   if (path === 'direct') return 'Direct';
@@ -551,15 +574,7 @@ export function installPanels({
         refreshHud();
       },
     );
-    if (getHost()?.platform === 'windows') {
-      const cadBtn = el('button', t('panel.sendCad'), 'panelActionBtn');
-      cadBtn.type = 'button';
-      cadBtn.onclick = () => {
-        input?.sendSas?.();
-        closePanel();
-      };
-      content.append(cadBtn);
-    }
+    appearance(content);
     const details = el('details');
     const summary = el('summary', t('panel.advanced'));
     details.append(summary);

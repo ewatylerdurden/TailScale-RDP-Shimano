@@ -1,5 +1,11 @@
 # Changelog
 
+## TailScale RDP Shimano · 16 December 2026
+
+Based on TailRemote v2.2.0. Added view-only defaults, separate local mouse and keyboard permissions, session stop controls, five browser palettes, a Windows portable build, macOS app packaging and an offline design gallery. Disabled clipboard and file transfers, Remote Unlock and upstream update installation in the guest builds.
+
+## Original TailRemote history
+
 All notable changes to TailRemote are documented in this file.
 Each release section is the single source of truth for GitHub Release notes (extracted via `python3 scripts/extract-changelog.py <version>`).
 

@@ -108,17 +108,17 @@ extension AppLanguage {
 
     private static let rawTables: [(String, String)] = [
         ("en", """
-        TailRemote · Local
-        TailRemote · {count} connected
+        Shimano · Local
+        Shimano · {count} connected
         Looking for desktops…
         No other TailRemote desktops online
         {name} · Controlling this Mac
         {name} · Unavailable
-        Open TailRemote…
+        Open TailScale RDP Shimano…
         Connect to Tailscale
         Check for Updates…
         Update Available (v{version})…
-        Quit TailRemote
+        Quit Shimano
         {count} connected
         Ready
         Setup needed
@@ -177,8 +177,8 @@ extension AppLanguage {
         {n}d ago
         """),
         ("zh-Hans", """
-        TailRemote · 仅本地
-        TailRemote · {count} 个已连接
+        Shimano · 仅本地
+        Shimano · {count} 个已连接
         正在查找设备…
         暂无其他在线 TailRemote 设备
         {name} · 正在控制此 Mac
@@ -246,8 +246,8 @@ extension AppLanguage {
         {n} 天前
         """),
         ("zh-Hant", """
-        TailRemote · 僅本機
-        TailRemote · {count} 個已連線
+        Shimano · 僅本機
+        Shimano · {count} 個已連線
         正在搜尋裝置…
         目前無其他線上 TailRemote 裝置
         {name} · 正在控制此 Mac
@@ -315,8 +315,8 @@ extension AppLanguage {
         {n} 天前
         """),
         ("ja", """
-        TailRemote · ローカル
-        TailRemote · {count} 件接続中
+        Shimano · ローカル
+        Shimano · {count} 件接続中
         デバイスを検索中…
         他にオンラインの TailRemote デバイスはありません
         {name} · この Mac を操作中
@@ -384,8 +384,8 @@ extension AppLanguage {
         {n}日前
         """),
         ("ko", """
-        TailRemote · 로컬
-        TailRemote · {count}개 연결됨
+        Shimano · 로컬
+        Shimano · {count}개 연결됨
         데스크톱 검색 중…
         온라인 상태인 다른 TailRemote 기기가 없습니다
         {name} · 이 Mac 제어 중
@@ -453,8 +453,8 @@ extension AppLanguage {
         {n}일 전
         """),
         ("de", """
-        TailRemote · Lokal
-        TailRemote · {count} verbunden
+        Shimano · Lokal
+        Shimano · {count} verbunden
         Suche Desktops…
         Keine weiteren TailRemote-Geräte online
         {name} · Steuert diesen Mac
@@ -522,8 +522,8 @@ extension AppLanguage {
         vor {n} T.
         """),
         ("fr", """
-        TailRemote · Local
-        TailRemote · {count} connecté(s)
+        Shimano · Local
+        Shimano · {count} connecté(s)
         Recherche d’appareils…
         Aucun autre appareil TailRemote en ligne
         {name} · Contrôle ce Mac
@@ -591,8 +591,8 @@ extension AppLanguage {
         il y a {n} j
         """),
         ("es", """
-        TailRemote · Local
-        TailRemote · {count} conectado(s)
+        Shimano · Local
+        Shimano · {count} conectado(s)
         Buscando equipos…
         No hay otros equipos TailRemote en línea
         {name} · Controlando este Mac
@@ -660,8 +660,8 @@ extension AppLanguage {
         hace {n} d
         """),
         ("pt", """
-        TailRemote · Local
-        TailRemote · {count} conectado(s)
+        Shimano · Local
+        Shimano · {count} conectado(s)
         Procurando computadores…
         Nenhum outro computador TailRemote online
         {name} · Controlando este Mac

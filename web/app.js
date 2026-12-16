@@ -6,7 +6,7 @@ import { createZoom, createDesktopView } from './zoom.js';
 import { installInput } from './input.js';
 import { installTransfer } from './transfer.js';
 import { installMobileUI } from './mobile-ui.js';
-import { installPanels } from './panels.js';
+import { installPanels, initShimanoTheme } from './panels.js';
 import {
   $,
   clearCompletedUpdateVersion,
@@ -81,6 +81,7 @@ startViewer();
 
 function startViewer() {
   initLanguage();
+  initShimanoTheme();
   document.body.classList.add('view-mode');
   $('viewer').hidden = false;
   const video = $('screen');
@@ -416,8 +417,8 @@ function startViewer() {
     else if (location.pathname !== path) history.replaceState(null, '', path);
     document.title =
       host.displays.length > 1
-        ? host.name + ' · ' + display.name + ' · TailRemote'
-        : host.name + ' · TailRemote';
+        ? host.name + ' · ' + display.name + ' · TailScale RDP Shimano'
+        : host.name + ' · TailScale RDP Shimano';
     if (!touchViewer) zoom.setViewMode(prefs.view);
     setLabel('displayButton', display.name);
     $('displayButton').title = t('toolbar.displayTitle');
@@ -597,6 +598,7 @@ function startViewer() {
     display && display.width > 0 ? display.pixelWidth / display.width : 1
   ));
   transfer = installTransfer({
+    notificationsOnly: true,
     stage,
     zoom,
     getCurrent,

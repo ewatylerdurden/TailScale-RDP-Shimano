@@ -4,6 +4,14 @@ import XCTest
 @testable import TailRemote
 
 final class BinaryInputTests: XCTestCase {
+    // These input decoder fixtures exercise both devices after a local grant.
+    @MainActor
+    private func permittedSession(bounds: CGRect, postEvent: @escaping (CGEvent) -> Void) -> PlatformInputSession {
+        let session = PlatformInputSession(bounds: bounds, postEvent: postEvent)
+        session.setGuestAccess(mouse: true, keyboard: true)
+        return session
+    }
+
     func testDecodeMouseMove() {
         // type=0x01, mods=0x05 (Shift|Alt), x=0x8000 (32768), y=0xFFFF (65535), seq=0x01020304
         let bytes: [UInt8] = [
@@ -161,7 +169,7 @@ final class BinaryInputTests: XCTestCase {
     @MainActor
     func testStaleMoveRejectedWhileButtonHeld() {
         var posted: [CGEvent] = []
-        let session = PlatformInputSession(bounds: CGRect(x: 0, y: 0, width: 1001, height: 1001)) {
+        let session = permittedSession(bounds: CGRect(x: 0, y: 0, width: 1001, height: 1001)) {
             posted.append($0)
         }
 
@@ -189,7 +197,7 @@ final class BinaryInputTests: XCTestCase {
     @MainActor
     func testPointerSeqWraparound() {
         var posted: [CGEvent] = []
-        let session = PlatformInputSession(bounds: CGRect(x: 0, y: 0, width: 1001, height: 1001)) {
+        let session = permittedSession(bounds: CGRect(x: 0, y: 0, width: 1001, height: 1001)) {
             posted.append($0)
         }
 
@@ -221,7 +229,7 @@ final class BinaryInputTests: XCTestCase {
 
         // Also verify button-initiated wraparound (button seq=0xFFFF_FFFF -> move seq=1)
         var posted2: [CGEvent] = []
-        let session2 = PlatformInputSession(bounds: CGRect(x: 0, y: 0, width: 1001, height: 1001)) {
+        let session2 = permittedSession(bounds: CGRect(x: 0, y: 0, width: 1001, height: 1001)) {
             posted2.append($0)
         }
         session2.handleDirect(Self.makeButtonFrame(down: true, button: 0, x: 0x1000, y: 0x1000, seq: 0xFFFF_FFFF))
@@ -233,7 +241,7 @@ final class BinaryInputTests: XCTestCase {
     @MainActor
     func testBinaryWheelAppliesCoordinates() {
         var posted: [CGEvent] = []
-        let session = PlatformInputSession(bounds: CGRect(x: 100, y: 200, width: 1001, height: 501)) {
+        let session = permittedSession(bounds: CGRect(x: 100, y: 200, width: 1001, height: 501)) {
             posted.append($0)
         }
 
@@ -278,7 +286,7 @@ final class BinaryInputTests: XCTestCase {
     @MainActor
     func testArrowKeyPreservesNativeClassificationFlagsOnBinaryAndJSONPaths() throws {
         var posted: [CGEvent] = []
-        let session = PlatformInputSession(bounds: CGRect(x: 0, y: 0, width: 1001, height: 1001)) {
+        let session = permittedSession(bounds: CGRect(x: 0, y: 0, width: 1001, height: 1001)) {
             posted.append($0)
         }
 
@@ -332,7 +340,7 @@ final class BinaryInputTests: XCTestCase {
     @MainActor
     func testKeyClassificationOrdinaryModifiersAndUntrustedBits() throws {
         var posted: [CGEvent] = []
-        let session = PlatformInputSession(bounds: CGRect(x: 0, y: 0, width: 1001, height: 1001)) {
+        let session = permittedSession(bounds: CGRect(x: 0, y: 0, width: 1001, height: 1001)) {
             posted.append($0)
         }
 
@@ -379,11 +387,11 @@ final class BinaryInputTests: XCTestCase {
     @MainActor
     func testBinaryFrameToLegacyJSONAllOpcodesAndSessionRoundTrip() throws {
         var legacyPosted: [CGEvent] = []
-        let legacySession = PlatformInputSession(bounds: CGRect(x: 10, y: 20, width: 1001, height: 501)) {
+        let legacySession = permittedSession(bounds: CGRect(x: 10, y: 20, width: 1001, height: 501)) {
             legacyPosted.append($0)
         }
         var binaryPosted: [CGEvent] = []
-        let binarySession = PlatformInputSession(bounds: CGRect(x: 10, y: 20, width: 1001, height: 501)) {
+        let binarySession = permittedSession(bounds: CGRect(x: 10, y: 20, width: 1001, height: 501)) {
             binaryPosted.append($0)
         }
         var state = PrivilegedInputClient.LegacySessionState()
@@ -488,7 +496,7 @@ final class BinaryInputTests: XCTestCase {
         let c2UpObj = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(c2UpJSON.utf8)) as? [String: Any])
         XCTAssertEqual(c2UpObj["clickCount"] as? Int, 2)
         var clickPosted: [CGEvent] = []
-        let clickSession = PlatformInputSession(bounds: CGRect(x: 10, y: 20, width: 1001, height: 501)) {
+        let clickSession = permittedSession(bounds: CGRect(x: 10, y: 20, width: 1001, height: 501)) {
             clickPosted.append($0)
         }
         clickSession.handleDirect(Data(c2DownJSON.utf8))
@@ -597,7 +605,7 @@ final class BinaryInputTests: XCTestCase {
     @MainActor
     func testSideMouseButtonsBinaryJsonDragReleaseAndPrivilegedMask() throws {
         var posted: [CGEvent] = []
-        let session = PlatformInputSession(bounds: CGRect(x: 0, y: 0, width: 1001, height: 1001)) {
+        let session = permittedSession(bounds: CGRect(x: 0, y: 0, width: 1001, height: 1001)) {
             posted.append($0)
         }
 
@@ -750,7 +758,7 @@ final class BinaryInputTests: XCTestCase {
         XCTAssertEqual(inwardFromBottom.deltaY, -1)
 
         var posted: [CGEvent] = []
-        let session = PlatformInputSession(bounds: bounds) { posted.append($0) }
+        let session = permittedSession(bounds: bounds) { posted.append($0) }
         session.handleDirect(Self.makeMoveFrame(x: 0x8000, y: 0xFFFF, seq: 1))
         session.handleDirect(Self.makeMoveFrame(x: 0x8000, y: 0xFFFF, seq: 2))
         XCTAssertEqual(posted.count, 2)
@@ -762,7 +770,7 @@ final class BinaryInputTests: XCTestCase {
     @MainActor
     func testContextMenuAndIntlHashKeyCodeMapping() {
         var posted: [CGEvent] = []
-        let session = PlatformInputSession(bounds: CGRect(x: 0, y: 0, width: 1001, height: 1001)) {
+        let session = permittedSession(bounds: CGRect(x: 0, y: 0, width: 1001, height: 1001)) {
             posted.append($0)
         }
         for (code, expected) in [("ContextMenu", Int64(0x6E)), ("IntlHash", Int64(0x2A)), ("Backslash", Int64(0x2A))] {

@@ -1,3 +1,5 @@
+#include <cstring>
+#include "GuestControls.h"
 #include "Session.h"
 #include "Json.h"
 #include "Service.h"
@@ -76,7 +78,14 @@ Session::Session(Rtc& rtc, Display display, int fps, int maxBitrate, bool showCu
 }
 
 Session::~Session() {
+    closed_.store(true);
+    input_.disconnect();
     const bool hadTransport = (transport_ != nullptr);
+    if (hadTransport && endedByHost_.load()) {
+        // Best effort, like the existing direction switch. Access is already off.
+        sendMessage("session-ended");
+        Sleep(40);
+    }
     if (hadTransport) http::globalTransferPacer().sessionEnded();
     loopback_.stop();
     std::unique_ptr<VideoPipeline> videoToStop;
@@ -89,7 +98,7 @@ Session::~Session() {
         tailrtc_destroy(transport_);
         transport_ = nullptr;
     }
-    input_.release();
+    if (controls_.joinable()) controls_.join();
     if (timerPeriodActive_) {
         timeEndPeriod(1);
         timerPeriodActive_ = false;
@@ -98,13 +107,18 @@ Session::~Session() {
 
 void Session::onConnectedCb(void* ud) {
     auto* self = static_cast<Session*>(ud);
-    self->connected_.store(true, std::memory_order_release);
+    if (!self->connected_.exchange(true) && !self->closed_.load()) {
+        self->controls_ = std::thread([self] {
+            runGuestControls(self->input_, self->closed_, self->peerAddress_, false, &self->endedByHost_);
+        });
+    }
     self->connectedAtMs_.store(GetTickCount64(), std::memory_order_release);
     self->stats->forceKeyFrame.store(true, std::memory_order_release);
 }
 
 void Session::onDisconnectedCb(void* ud) {
     auto* self = static_cast<Session*>(ud);
+    self->input_.disconnect();
     self->closed_.store(true, std::memory_order_release);
 }
 
@@ -162,19 +176,7 @@ void Session::onDataChannelMessageCb(void* ud, const uint8_t* data, size_t len) 
     std::string_view msg(reinterpret_cast<const char*>(data), len);
     if (msg.find("\"sas\"") != std::string_view::npos) {
         if (auto doc = JsonDoc::parse(msg); doc && doc["type"].str() == "sas") {
-            const uint64_t now = GetTickCount64();
-            uint64_t prev = self->lastSasReqMs_.load(std::memory_order_relaxed);
-            while (prev == 0 || (now >= prev && (now - prev) >= 500ULL)) {
-                const uint64_t next = now == 0 ? 1ULL : now;
-                if (self->lastSasReqMs_.compare_exchange_weak(
-                        prev, next, std::memory_order_acq_rel, std::memory_order_relaxed)) {
-                    self->input_.release();
-                    const bool ok = triggerRemoteSas();
-                    self->sendMessage(ok ? R"({"type":"sas-result","ok":true})"
-                                         : R"({"type":"sas-result","ok":false})");
-                    break;
-                }
-            }
+            self->sendMessage(R"({"type":"sas-result","ok":false})");
             return;
         }
     }

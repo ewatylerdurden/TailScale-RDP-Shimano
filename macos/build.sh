@@ -69,14 +69,14 @@ if [[ "$configuration" == "release" ]]; then
 fi
 swift build -c "$configuration" --arch "$arch" --product TailRemote "${build_flags[@]}"
 products=$(swift build -c "$configuration" --arch "$arch" --show-bin-path)
-app="$PWD/.build/TailRemote.app"
+app="$PWD/.build/TailScale RDP Shimano.app"
 
 rm -rf "$app/Contents/Frameworks"
-mkdir -p "$app/Contents/"{MacOS,Resources,Library/LaunchDaemons}
+mkdir -p "$app/Contents/"{MacOS,Resources}
 cp Packaging/Info.plist "$app/Contents/Info.plist"
 rm -f "$app/Contents/Resources/Assets.car"
 cp Packaging/TailRemote.icns "$app/Contents/Resources/"
-cp Packaging/com.reddawn.tailremote.daemon.plist "$app/Contents/Library/LaunchDaemons/"
+cp ../LICENSE ../THIRD_PARTY_LICENSES.md "$app/Contents/Resources/"
 cp "$products/TailRemote" "$app/Contents/MacOS/"
 rsync -a --delete ../web/ "$app/Contents/Resources/Web/"
 
@@ -92,7 +92,7 @@ if [[ -n "${SIGN_IDENTITY:-}" ]]; then
 else
     identities=$(security find-identity -v -p codesigning)
     identity=""
-    for installed in "$HOME/Applications/TailRemote.app" "/Applications/TailRemote.app"; do
+    for installed in "$HOME/Applications/TailScale RDP Shimano.app" "/Applications/TailScale RDP Shimano.app"; do
         if [[ -d "$installed" ]]; then
             installed_auth=$(codesign -dvv "$installed" 2>&1 | awk -F= '/^Authority=/{print $2; exit}')
             if [[ -n "$installed_auth" ]] && grep -Fq "\"$installed_auth\"" <<< "$identities"; then

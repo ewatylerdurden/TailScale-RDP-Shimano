@@ -10,7 +10,7 @@ enum HubTheme {
     static let maxManualHeight: CGFloat = 680
     static let titlebarHeight: CGFloat = 44
 
-    static let successGreen = NSColor(srgbRed: 0.11, green: 0.66, blue: 0.33, alpha: 1.0)
+    static let successGreen = NSColor(srgbRed: 0.29, green: 0.96, blue: 0.68, alpha: 1.0)
     static let lightWindowBg = NSColor(srgbRed: 250.0 / 255.0, green: 250.0 / 255.0, blue: 252.0 / 255.0, alpha: 1.0)
 
     static func isDark(_ appearance: NSAppearance) -> Bool {

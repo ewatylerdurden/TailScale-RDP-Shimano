@@ -141,6 +141,7 @@ void registerSessionRoutes(http::Server& srv, bool isDirect, const bool& test,
         }
         // Construct Session outside `mutex`.
         std::shared_ptr<Session> session = std::make_shared<Session>(rtc, targetDisplay, fps, cap, showCursor);
+        session->setPeerAddress(owner);
         if (!session->valid()) {
             return replyError(res, "TailRTC initialization failed", 400);
         }
@@ -332,6 +333,8 @@ void registerSessionRoutes(http::Server& srv, bool isDirect, const bool& test,
         if (!networkPath.empty()) doc.root().set("networkPath", networkPath);
         reply(res, doc);
     };
+    // These routes bypass the per-session input controls, including click/paste.
+#if 0
     auto handleDropTarget = [&transfer](double normX, double normY, const std::string& displayId, Res& res) {
         if (!std::isfinite(normX) || !std::isfinite(normY)) {
             return replyError(res, "Supply finite x and y coordinates.", 400);
@@ -519,6 +522,7 @@ void registerSessionRoutes(http::Server& srv, bool isDirect, const bool& test,
         res.set_header("X-Frame-Options", "DENY");
         res.set_header("Content-Disposition", "attachment; filename=\"" + ascii + "\"; filename*=UTF-8''" + encoded);
     });
+    #endif
     srv.Get("/api/sessions/{session}/stats", sessionRoute);
     srv.Post("/api/sessions/{session}/audio", sessionRoute);
     srv.Post("/api/sessions/{session}/stream", sessionRoute);

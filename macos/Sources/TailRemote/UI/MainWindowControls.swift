@@ -168,7 +168,7 @@ struct IconBadge {
 
         var tint: NSColor {
             switch self {
-            case .accent: .controlAccentColor
+            case .accent: .systemCyan
             case .muted: .secondaryLabelColor
             case .warning, .warningStrong: .systemOrange
             case .success: .systemGreen

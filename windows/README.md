@@ -1,5 +1,9 @@
 # Windows host
 
+> **Shimano** · Use the [portable build instructions](../README.md#windows). The legacy installer, Remote Unlock and upstream releases below apply only to TailRemote.
+
+## Original Windows notes
+
 Install via the single-file `TailRemote-windows-x64-setup.exe` installer (or extract the portable `.zip` and run `TailRemote.exe` in the signed-in desktop session). Install Tailscale, connect it to the tailnet and enable HTTPS (or switch to LAN / VPN mode). The native Win32 panel uses the Windows system libraries. The tray menu opens the panel or quits the host. Use the HTTPS address shown in the panel on another tailnet device.
 
 ## Command-line build

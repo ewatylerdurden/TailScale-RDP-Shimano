@@ -36,12 +36,7 @@ final class HostController {
         engine.onAllSessionsClosed = { [weak self] in
             self?.scheduleDisplayRestore()
         }
-        engine.onSessionCountChanged = { [weak self] count in
-            self?.transfer.setWatching(count > 0)
-        }
-        transfer.onClipboardEvent = { [weak engine] json in
-            engine?.broadcast(json)
-        }
+        // Shimano never observes or broadcasts the host clipboard.
         AppUpdater.shared.onStateChanged = { [weak engine] update in
             if let data = try? JSONSerialization.data(withJSONObject: ["type": "host-update-state", "update": update]),
                let json = String(data: data, encoding: .utf8) {
@@ -419,7 +414,7 @@ final class HostController {
                 codec: parsed.codec, preferredCodec: parsed.preferredCodec, hevcLevel: parsed.hevcLevel,
                 maxCaptureSize: parsed.maxCaptureSize, audio: parsed.audio,
                 hostIPs: hostIPs, viewer: viewer, direct: req.direct,
-                switchDirection: parsed.switchDirection, trace: parsed.trace
+                switchDirection: parsed.switchDirection, trace: parsed.trace, peerAddress: req.clientIP
             )
             return ["sessionID": result.sessionID, "sdp": result.sdp]
         } catch {
@@ -579,6 +574,9 @@ final class HostController {
     }
 
     func handle(_ req: HostRequest) async -> HostResponse {
+        if ["/api/clipboard", "/api/drop-target", "/api/update/install", "/api/update/check"].contains(req.path) {
+            return .error("Unavailable in the Shimano guest host.", status: 403)
+        }
         do {
             if let syncPayload = try handleSyncRoute(req) {
                 return try .json(syncPayload)

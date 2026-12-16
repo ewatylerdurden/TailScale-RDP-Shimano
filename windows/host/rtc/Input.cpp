@@ -169,6 +169,7 @@ void Input::receiveBinary(const uint8_t* data, size_t len) {
     if (!data || len == 0) return;
     const uint8_t tag = data[0];
     std::lock_guard lock(mutex_);
+    if (!(tag >= 1 && tag <= 4 ? allowMouse_ : (tag == 5 || tag == 6) && allowKeyboard_)) return;
     if (!sink_) syncDesktop();
     switch (tag) {
     case 0x01: { // mousemove: type(u8=1), mods(u8), x(u16), y(u16), seq(u32)
@@ -244,8 +245,13 @@ void Input::receive(std::string_view message) {
     auto e = doc.root();
     if (!e.isObject()) return;
     std::lock_guard lock(mutex_);
-    if (!sink_) syncDesktop();
     auto type = e.str("type");
+    if (type == "key" || type == "text") {
+        if (!allowKeyboard_) return;
+    } else if (type == "pointer" || type == "wheel") {
+        if (!allowMouse_) return;
+    } else return;
+    if (!sink_) syncDesktop();
     auto action = e.str("action");
     if (type == "key") {
         if (action == "down" || action == "up") {
@@ -300,13 +306,30 @@ void Input::receive(std::string_view message) {
 }
 void Input::release() {
     std::lock_guard lock(mutex_);
-    for (unsigned w = 0; w < 4; ++w) {
+    releaseLocked(true, true);
+}
+void Input::setAccess(bool mouse, bool keyboard) {
+    std::lock_guard lock(mutex_);
+    if (disconnected_) return;
+    releaseLocked(!mouse && allowMouse_, !keyboard && allowKeyboard_);
+    allowMouse_ = mouse;
+    allowKeyboard_ = keyboard;
+}
+void Input::disconnect() {
+    std::lock_guard lock(mutex_);
+    disconnected_ = true;
+    allowMouse_ = allowKeyboard_ = false;
+    releaseLocked(true, true);
+}
+void Input::releaseLocked(bool mouseOff, bool keyboardOff) {
+    for (unsigned w = 0; keyboardOff && w < 4; ++w) {
         uint64_t bits = keys_[w];
         keys_[w] = 0;
         for (unsigned b = 0; bits; ++b, bits >>= 1u) {
             if (bits & 1ULL) sendKey(static_cast<uint8_t>(w * 64u + b), true);
         }
     }
+    if (!mouseOff) return;
     for (unsigned btn = 0; btn < kMouseButtonCount; ++btn) {
         if (buttons_ & (1u << btn)) mouse(upFlags[btn], 0, 0, buttonData[btn]);
     }

@@ -381,7 +381,7 @@ export function initSession({
       current = session;
       startSlowConnectDiag(session);
       const onDisplayConfigChanged = onDisplayChange(session);
-      const directionSwitched = () => {
+      const showSessionEnd = (message) => {
         if (current !== session) return;
         suppressAutoReconnect = true;
         clearAutoReconnect(true);
@@ -394,7 +394,7 @@ export function initSession({
         session.pc.close();
         video.srcObject = null;
         resetRemoteCursor();
-        showConnection(t('conn.directionSwitched'), true);
+        showConnection(message, true);
       };
       channel.onmessage = async ({ data }) => {
         if (session !== current) return;
@@ -406,7 +406,7 @@ export function initSession({
               return;
             }
             if (msg?.type === 'direction-switched') {
-              directionSwitched();
+              showSessionEnd(t('conn.directionSwitched'));
               return;
             }
             if (msg?.type === 'sas-result' && current === session) {
@@ -434,7 +434,11 @@ export function initSession({
           await onDisplayConfigChanged();
           return;
         }
-        if (data === 'direction-switched') directionSwitched();
+        if (data === 'session-ended') {
+          showSessionEnd('The host ended this session.');
+          return;
+        }
+        if (data === 'direction-switched') showSessionEnd(t('conn.directionSwitched'));
       };
       const stream = new MediaStream();
       let firstFrameReady = false;

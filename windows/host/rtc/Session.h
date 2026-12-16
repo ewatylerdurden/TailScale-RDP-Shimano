@@ -59,6 +59,7 @@ public:
                 bool direct = false, int hevcLevel = 0, int maxWidth = 0, int maxHeight = 0);
     std::shared_ptr<StreamStats> stats = std::make_shared<StreamStats>();
     SessionDiag diagnostics() const;
+    void setPeerAddress(const std::string& ip) { peerAddress_.assign(ip.begin(), ip.end()); }
     bool expired() const;
     void displayChanged();
     void sendMessage(const std::string& text);
@@ -78,6 +79,9 @@ private:
     Rtc& rtc_;
     Display display_;
     Input input_;
+    std::wstring peerAddress_;
+    std::thread controls_;
+    std::atomic_bool endedByHost_{false};
     tailrtc_t* transport_ = nullptr;
     tailrtc_video_codec_t negotiatedCodec_ = TAILRTC_CODEC_H264;
     CaptureFitPolicy fitPolicy_{};
@@ -95,7 +99,6 @@ private:
     std::atomic_bool dcOpen_{false};
     std::atomic<uint64_t> connectedAtMs_{0};
     std::atomic<uint64_t> lastKeyframeReqMs_{0};
-    std::atomic<uint64_t> lastSasReqMs_{0};
     std::atomic<uint64_t> peerEventCount_{0};
     bool timerPeriodActive_ = false;
     std::atomic<int> maxBitrateAtomic_{25000000};

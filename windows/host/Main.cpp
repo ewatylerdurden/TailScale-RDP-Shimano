@@ -1,6 +1,7 @@
 #include "media/WgcTrayBridge.h"
 #include "cli/Cli.h"
 #include "Host.h"
+#include "rtc/GuestControls.h"
 #include "I18n.h"
 #include "Json.h"
 #include "Service.h"
@@ -199,7 +200,7 @@ HANDLE acquireTrayMutexWithHandoff(bool serviceMode, bool managedService, bool o
                 if (sr.status == tv::ServiceStartStatus::Failed && !sr.error.empty()) {
                     std::wstring text = tv::i18n::toWide(sr.error);
                     OutputDebugStringW(text.c_str());
-                    MessageBoxW(nullptr, text.c_str(), L"TailRemote", MB_ICONWARNING);
+                    MessageBoxW(nullptr, text.c_str(), L"TailScale RDP Shimano", MB_ICONWARNING);
                 }
                 if (sr.status == tv::ServiceStartStatus::AlreadyRunning ||
                     sr.status == tv::ServiceStartStatus::Started) {
@@ -250,7 +251,7 @@ LRESULT CALLBACK messages(HWND window, UINT msg, WPARAM w, LPARAM l) {
             startupWarningText.clear();
         }
         if (!quitting && !text.empty()) {
-            MessageBoxW(window, text.c_str(), L"TailRemote", MB_ICONWARNING);
+            MessageBoxW(window, text.c_str(), L"TailScale RDP Shimano", MB_ICONWARNING);
         }
         return 0;
     }
@@ -290,6 +291,14 @@ LRESULT CALLBACK messages(HWND window, UINT msg, WPARAM w, LPARAM l) {
 }
 int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR args, int show) {
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+    const std::wstring_view mode(args ? args : L"");
+    if (mode == L"--controls-test" || mode == L"--controls-preview") {
+        tv::Input dummy(RECT{});
+        std::atomic_bool stop{false};
+        return tv::runGuestControls(dummy, stop, L"Voorbeeld (offline)", mode == L"--controls-test") ? 0 : 1;
+    }
+    // Portable guest build must never install or launch the upstream service.
+    if (mode != L"" && mode != L"--tray" && mode != L"--panel" && !mode.starts_with(L"--panel ")) return 1;
     {
         int wargc = 0;
         if (LPWSTR* wargv = CommandLineToArgvW(GetCommandLineW(), &wargc)) {
@@ -350,13 +359,18 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR args, int show) {
     }
 
     const bool managedService = tv::serviceManaged();
-    const bool serviceMode = managedService || isServiceHostRunning();
+    if (managedService || isServiceHostRunning()) {
+        MessageBoxW(nullptr, L"De bestaande TailRemote-service is actief of ingesteld. Gastbediening is NIET actief. Sluit de originele versie en schakel de service eerst uit.",
+                    L"TailScale RDP Shimano | Gastbediening", MB_ICONWARNING);
+        return 1;
+    }
+    const bool serviceMode = false;
     HANDLE hostSingle = nullptr;
     if (!serviceMode) {
         hostSingle = CreateMutexW(nullptr, FALSE, L"Local\\TailRemote.Host");
         if (!hostSingle) return 1;
         if (GetLastError() == ERROR_ALREADY_EXISTS) {
-            if (arg != L"--tray") panel();
+            MessageBoxW(nullptr, L"Er draait al een host. Deze versie is niet gestart.", L"TailScale RDP Shimano", MB_ICONWARNING);
             CloseHandle(hostSingle);
             return 0;
         }
@@ -366,13 +380,13 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR args, int show) {
         if (hostSingle) CloseHandle(hostSingle);
         return 0;
     }
-    tv::ensureDefaultLaunchAtLogin();
+    // The portable Shimano host only starts at login when the user opts in.
 
     taskbarCreatedMsg = RegisterWindowMessageW(L"TaskbarCreated");
     WNDCLASSW wc{};
     wc.lpfnWndProc = messages; wc.hInstance = instance; wc.lpszClassName = L"TailRemoteHost";
     RegisterClassW(&wc);
-    HWND window = CreateWindowW(wc.lpszClassName, L"TailRemote", 0, 0,0,0,0,nullptr,nullptr,instance,nullptr);
+    HWND window = CreateWindowW(wc.lpszClassName, L"TailScale RDP Shimano", 0, 0,0,0,0,nullptr,nullptr,instance,nullptr);
     if (!window) {
         CloseHandle(traySingle);
         if (hostSingle) CloseHandle(hostSingle);
@@ -380,7 +394,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR args, int show) {
     }
     icon.hWnd = window; icon.uID = 1; icon.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP;
     icon.uCallbackMessage = tray; icon.hIcon = LoadIconW(instance, MAKEINTRESOURCEW(101));
-    wcscpy_s(icon.szTip,L"TailRemote");
+    wcscpy_s(icon.szTip,L"TailScale RDP Shimano | Gastbediening");
     Shell_NotifyIconW(NIM_ADD, &icon);
     stopEvent = CreateEventW(nullptr, TRUE, FALSE, nullptr);
     int result = 0;
@@ -395,7 +409,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR args, int show) {
             if (!tv::serve(false, quitting, nullptr, nullptr, nullptr, &err)) {
                 std::wstring text = tv::i18n::toWide(err);
                 OutputDebugStringW(text.c_str());
-                MessageBoxW(nullptr, text.c_str(), L"TailRemote", MB_ICONERROR);
+                MessageBoxW(nullptr, text.c_str(), L"TailScale RDP Shimano", MB_ICONERROR);
                 result = 1;
             }
             PostMessageW(window,WM_CLOSE,0,0);

@@ -2038,3 +2038,40 @@ body.touch-mode #viewer:has(#mouseDock:not([hidden]):not(.dock-hidden)) #transfe
     transition-delay: 0s !important;
   }
 }
+
+/* Shimano skins only affect the UI. Video pixels keep their original colors. */
+:root {
+  --signal: #55e4ff;
+  --halo: #ed5bc7;
+  --glass: #10152b;
+  --corner: 18px;
+}
+:root[data-theme='samurai'] { --signal: #ff6575; --halo: #af84fa; --glass: #1c101d; --corner: 3px; }
+:root[data-theme='grid'] { --signal: #49f5ad; --halo: #4dbbff; --glass: #071d20; --corner: 10px; }
+:root[data-theme='ghost'] { --signal: #99caff; --halo: #bdcfe8; --glass: #0e1621; --corner: 14px; }
+:root[data-theme='acid'] { --signal: #bafa4c; --halo: #fff35e; --glass: #151a0e; --corner: 0px; }
+:root[data-theme='acid'] :is(.connectionCard, #panel, #toolbar) { font-family: ui-monospace, Consolas, monospace; }
+#connection, #connection.failed {
+  overflow: auto;
+  touch-action: pan-y;
+  background: radial-gradient(ellipse at 32% 25%, color-mix(in srgb, var(--signal) 12%, transparent), transparent 49%),
+              radial-gradient(ellipse at 76% 75%, color-mix(in srgb, var(--halo) 15%, transparent), transparent 48%), #080a14;
+}
+#connection .connectionCard, #toolbar, dialog#panel {
+  border: 1px solid color-mix(in srgb, var(--signal) 44%, transparent);
+  background: color-mix(in srgb, var(--glass) 96%, transparent);
+  box-shadow: 0 16px 48px #02041588, 0 0 26px color-mix(in srgb, var(--signal) 11%, transparent);
+  border-radius: var(--corner);
+}
+#connection .connectionCard { max-width: min(390px, 100%); margin-block: auto; }
+.connectionBrand { color: var(--signal); font-size: 15px; }
+#connection .spinner { border-top-color: var(--signal); }
+#connection :is(#reconnect, #switchDirection, #authSubmit) { background: var(--signal); color: #080a14; }
+#toolbar button:is(:hover, :focus-visible, [aria-expanded='true']), #panelContent a.sourceLink, .sourceLink {
+  color: var(--signal);
+}
+.sourceLink { font-size: 13px; text-underline-offset: 3px; }
+#panelContent .sourceLink { display: block; margin: 8px 0 14px; }
+@media (prefers-reduced-motion: reduce) {
+  #connection, #connection .spinner, #toolbar, dialog#panel { animation: none; transition: none; }
+}

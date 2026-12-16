@@ -37,7 +37,7 @@ final class AppUpdater {
     ) {
         self.makeSessionConfiguration = makeSessionConfiguration
         self.executableURLProvider = executableURLProvider
-        self.cachedInitialVersion = InstalledAppBundle.resolve(executableURL: executableURLProvider())?.version
+        self.cachedInitialVersion = InstalledAppBundle.resolve(executableURL: executableURLProvider())?.version ?? (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String)
     }
 
     func remoteStatusPayload() -> [String: Any] {
@@ -102,7 +102,7 @@ final class AppUpdater {
     }
 
     func startAutomaticChecks() {
-        guard periodicTimer == nil else { return }
+        guard Bundle.main.bundleIdentifier != "io.github.ewatylerdurden.shimano", periodicTimer == nil else { return }
         let timer = DispatchSource.makeTimerSource(queue: .main)
         timer.schedule(deadline: .now() + .seconds(6), repeating: .seconds(24 * 60 * 60), leeway: .seconds(60))
         timer.setEventHandler { [weak self] in
@@ -122,6 +122,13 @@ final class AppUpdater {
         showAlerts: Bool = true,
         completion: (@MainActor (String?) -> Void)? = nil
     ) {
+        if Bundle.main.bundleIdentifier == "io.github.ewatylerdurden.shimano" {
+            if manual && showAlerts {
+                showInfoAlert(title: "TailScale RDP Shimano", body: "Find updates in the Shimano repository on GitHub.")
+            }
+            completion?("Upstream updates are disabled.")
+            return
+        }
         switch state {
         case .checking, .downloading, .verifying, .installing:
             completion?(nil)
@@ -233,6 +240,7 @@ final class AppUpdater {
     }
 
     func retryInstall() {
+        guard Bundle.main.bundleIdentifier != "io.github.ewatylerdurden.shimano" else { return }
         switch state {
         case .checking, .downloading, .verifying, .installing:
             return
@@ -293,6 +301,7 @@ final class AppUpdater {
     }
 
     func install(release: UpdateRelease) {
+        guard Bundle.main.bundleIdentifier != "io.github.ewatylerdurden.shimano" else { return }
         let opID = cancelActiveOperation()
         lastAvailableRelease = release
         let target: InstalledAppBundle

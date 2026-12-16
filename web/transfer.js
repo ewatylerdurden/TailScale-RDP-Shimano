@@ -98,7 +98,7 @@ async function collectDroppedItems(entries, fallbackFiles) {
   return { items, topLevelNames };
 }
 
-export function installTransfer({ stage, zoom, getCurrent, getDisplay, getHostName, restoreStageFocus }) {
+export function installTransfer({ notificationsOnly = false, stage, zoom, getCurrent, getDisplay, getHostName, restoreStageFocus }) {
   let toastTimer = null;
   let toastHideTimer = null;
   let stageInteractionSeq = 0;
@@ -261,6 +261,16 @@ export function installTransfer({ stage, zoom, getCurrent, getDisplay, getHostNa
     restoreToastFocus();
   };
 
+  // No clipboard listeners or drag-and-drop uploads in the guest viewer.
+  if (notificationsOnly) {
+    return {
+      showToast: (text, opts) =>
+        showTransferToast(text, typeof opts === 'number' ? { autoHideMs: opts } : (opts || {})),
+      hideToast: hideTransferToast,
+      handleRemoteMessage: () => {},
+      hasActionToast: () => !$('transferToast').hidden && !$('transferToastAction').hidden,
+    };
+  }
   const clipboard = installClipboard({
     getCurrent,
     getHostName,
