@@ -188,6 +188,13 @@ final class MediaEngine {
         return peerAddress == address || tailscaleIPs?.contains(address) == true
     }
 
+    /// True when the viewer at this address opened this session. Uses the mouse-access match rule.
+    func ownsSession(sessionID: String, address: String?) -> Bool {
+        guard let session = sessions[sessionID] else { return false }
+        return MediaEngine.grantsMouseAccess(mouseAllowed: true, peerAddress: session.peerAddress,
+                                             tailscaleIPs: session.viewer?.TailscaleIPs, to: address)
+    }
+
     func endDirectViewers() {
         var ids: [String] = []
         for (id, session) in sessions where session.direct { ids.append(id) }

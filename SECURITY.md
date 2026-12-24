@@ -12,6 +12,10 @@ Only give control to a trusted person. Either device can have broad effects. For
 
 A guest needs mouse access to change a display resolution or to add or remove a virtual display. The host identifies a guest by network address. Guests that share one address, for example behind the same router in Direct LAN mode, count as one guest for this rule.
 
+A session belongs to the viewer that opened it. Another guest cannot end it, change its stream settings or switch its display.
+
+Any device on your tailnet can ask the host to send a Wake-on-LAN packet. This is the wake relay of the original TailRemote. A guest can therefore wake a computer on the network of the host. It cannot do more with that route.
+
 To revoke input, choose **Bediening uitzetten**. Closing that panel also revokes input but leaves the screen visible. **Stop sessie** ends the current session. A dropped connection can trigger a viewer retry. Quit the host and revoke guest access at the network level to prevent reconnection. Verify this from a second device.
 
 ## Reporting problems

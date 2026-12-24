@@ -222,7 +222,9 @@ final class HostController {
             }
             return ["update": AppUpdater.shared.remoteStatusPayload()]
         case ("DELETE", let p) where p.hasPrefix("/api/sessions/"):
-            media.close(sessionID: String(p.dropFirst("/api/sessions/".count)))
+            let sessionID = String(p.dropFirst("/api/sessions/".count))
+            try requireSessionOwner(req, sessionID: sessionID)
+            media.close(sessionID: sessionID)
             return [:] as [String: String]
         case ("GET", "/api/clipboard"):
             return ["text": transfer.clipboardText()]
@@ -430,6 +432,7 @@ final class HostController {
         guard parts.count == 4 else { throw PlatformError("Unknown endpoint.", status: 404) }
         let sessionID = String(parts[2])
         let action = parts[3]
+        try requireSessionOwner(req, sessionID: sessionID)
         let body = try JSONObject.decode(req.body)
         if action == "audio" {
             guard let sdp = body["sdp"] as? String else {
@@ -545,6 +548,14 @@ final class HostController {
         }
     }
 
+    /// A session belongs to the viewer that opened it. The status reply lists every session ID,
+    /// so another guest must not use one. It gets the same answer as for a closed session.
+    private func requireSessionOwner(_ req: HostRequest, sessionID: String) throws {
+        guard req.local || media.ownsSession(sessionID: sessionID, address: req.clientIP) else {
+            throw PlatformError("Session closed.", status: 404)
+        }
+    }
+
     @inline(never)
     private func handleDisplaysPost(_ req: HostRequest) async throws -> Any {
         try requireDisplayControl(req)
@@ -620,6 +631,7 @@ final class HostController {
                 response = try await handleSessionPost(req)
             case ("GET", let p) where p.hasPrefix("/api/sessions/") && p.hasSuffix("/stats"):
                 let path = p.split(separator: "/")
+                if path.count == 4 { try requireSessionOwner(req, sessionID: String(path[2])) }
                 guard path.count == 4, let stats = await media.stats(sessionID: String(path[2])) else {
                     throw PlatformError("Session closed.", status: 404)
                 }

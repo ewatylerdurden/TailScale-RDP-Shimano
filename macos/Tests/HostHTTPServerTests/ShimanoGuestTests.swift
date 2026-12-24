@@ -128,6 +128,26 @@ final class ShimanoGuestTests: XCTestCase {
     }
 
     @MainActor
+    func testSessionRoutesRefuseAGuestThatDoesNotOwnTheSession() async throws {
+        let host = HostController()
+        let routes = [
+            (method: "DELETE", path: "/api/sessions/not-mine"),
+            (method: "POST", path: "/api/sessions/not-mine/stream"),
+            (method: "GET", path: "/api/sessions/not-mine/stats"),
+        ]
+        for route in routes {
+            let denied = await host.handle(HostRequest(
+                method: route.method, path: route.path, body: Data("{}".utf8),
+                local: false, direct: false, directToken: nil,
+                clientIP: "100.64.0.99", hostHeader: nil
+            ))
+            XCTAssertEqual(denied.status, 404, "\(route.method) \(route.path)")
+        }
+        XCTAssertFalse(host.media.ownsSession(sessionID: "not-mine", address: "100.64.0.99"))
+        XCTAssertFalse(host.media.ownsSession(sessionID: "not-mine", address: nil))
+    }
+
+    @MainActor
     func testMouseAccessBelongsToTheSessionOwnerOnly() {
         let ips = ["100.64.0.7", "fd7a:115c:a1e0::7"]
         func grants(_ mouse: Bool, peer: String?, ips: [String]?, to address: String?) -> Bool {
