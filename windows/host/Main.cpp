@@ -327,7 +327,9 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR args, int show) {
         return tv::runGuestControls(dummy, stop, L"Voorbeeld (offline)", mode == L"--controls-test") ? 0 : 1;
     }
     // Portable guest build must never install or launch the upstream service.
-    if (mode != L"" && mode != L"--tray" && mode != L"--panel" && !mode.starts_with(L"--panel ")) return 1;
+    // --install-vdd stays open: the panel starts it elevated to add a virtual display.
+    if (mode != L"" && mode != L"--tray" && mode != L"--panel" && !mode.starts_with(L"--panel ") &&
+        !mode.starts_with(L"--install-vdd ")) return 1;
     {
         int wargc = 0;
         if (LPWSTR* wargv = CommandLineToArgvW(GetCommandLineW(), &wargc)) {

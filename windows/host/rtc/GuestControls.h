@@ -16,7 +16,8 @@ constexpr wchar_t refusedText[] = L"Geweigerd: alleen deze computer kan bedienin
 // command can grant access. Closing the window revokes both permissions.
 inline bool runGuestControls(Input& input, std::atomic_bool& closed,
                              const std::wstring& peer, bool smoke = false,
-                             std::atomic_bool* endedByHost = nullptr) {
+                             std::atomic_bool* endedByHost = nullptr,
+                             std::atomic<HWND>* shown = nullptr) {
     constexpr wchar_t cls[] = L"TailRemote.LocalGuestControls";
     WNDCLASSW wc{};
     wc.hInstance = GetModuleHandleW(nullptr);
@@ -104,6 +105,8 @@ inline bool runGuestControls(Input& input, std::atomic_bool& closed,
     } else {
         ShowWindow(win, SW_SHOWNOACTIVATE);
     }
+    // The session owner uses this handle to close the window when the session ends.
+    if (shown) shown->store(win);
     int refused = 0;
     bool refusalShown = true, hintRestored = true, grantedBeforeStop = false;
     MSG msg{};
@@ -151,6 +154,7 @@ inline bool runGuestControls(Input& input, std::atomic_bool& closed,
         }
     }
     input.setAccess(false, false);
+    if (shown) shown->store(nullptr);
     if (IsWindow(win)) DestroyWindow(win);
     // Destroying the window must queue WM_QUIT, so a WM_CLOSE sent from another
     // thread cannot leave the loop waiting forever.

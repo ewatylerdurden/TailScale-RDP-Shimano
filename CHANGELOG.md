@@ -1,5 +1,14 @@
 # Changelog
 
+## TailScale RDP Shimano · 24 December 2026
+
+Fixes from the second code review.
+
+- **Windows: the virtual display driver install works again.** The start option check stopped `--install-vdd`, so the elevated installer exited without a message.
+- **Windows: the panel never asks the upstream update feed.** With the host not reachable, the panel could still find and install an original TailRemote update. It now shows **Check the Shimano repository for updates.**
+- **Windows: a session end no longer waits on the guest panel.** A title-bar drag or an open window menu on the guest panel could freeze the host until the mouse was released.
+- **Mac: Stop sessie tells the viewer first.** The host waits 50 ms before it closes the connection, so the viewer shows the end message and does not reconnect by itself.
+
 ## TailScale RDP Shimano · 22 December 2026
 
 Clearer guest panel switches.

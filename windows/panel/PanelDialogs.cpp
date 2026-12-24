@@ -494,7 +494,11 @@ void startUpdateCheck(bool manual) {
                 result->info.notes = u.str("notes");
             }
         } else if (!hostReachable) {
-            *result = tv::updater::checkForUpdates(lang, manual, skipped);
+            // Shimano never asks the upstream update feed: that feed serves TailRemote, not this fork.
+            (void)lang;
+            (void)skipped;
+            result->currentVersion = tv::updater::currentVersion();
+            result->error = "Check the Shimano repository for updates.";
         } else {
             result->currentVersion = tv::updater::currentVersion();
             result->error = "Host update check failed.";
@@ -569,27 +573,10 @@ void startUpdateInstall() {
                 result->error = "Update timed out.";
             }
         } else if (!hostReachable) {
-            std::optional<tv::updater::UpdateInfo> offlineInfo = fallbackInfo;
-            if (!offlineInfo || offlineInfo->urls.empty() || offlineInfo->sha256.empty()) {
-                auto refreshed = tv::updater::checkForUpdates(lang, true, "");
-                if (refreshed.ok && refreshed.updateAvailable) {
-                    offlineInfo = std::move(refreshed.info);
-                } else {
-                    result->error = refreshed.error.empty() ? "No update available." : refreshed.error;
-                }
-            }
-            if (offlineInfo && !offlineInfo->urls.empty() && !offlineInfo->sha256.empty()) {
-                *result = tv::updater::downloadAndApplyUpdate(
-                    *offlineInfo, true, pid,
-                    [owner](tv::updater::ApplyStage st) {
-                        PostMessageW(owner, updateStageMsg, static_cast<WPARAM>(st), 0);
-                    },
-                    [owner](double p) {
-                        int permille = std::clamp(int(p * 1000.0), 0, 1000);
-                        PostMessageW(owner, updateStageMsg, static_cast<WPARAM>(tv::updater::ApplyStage::Downloading),
-                                     LPARAM(permille));
-                    });
-            }
+            // Shimano never downloads or installs an upstream TailRemote update.
+            (void)fallbackInfo;
+            (void)lang;
+            result->error = "Check the Shimano repository for updates.";
         } else {
             result->error = "No update available.";
         }

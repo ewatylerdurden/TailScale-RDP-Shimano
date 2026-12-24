@@ -83,6 +83,7 @@ private:
     Input input_;
     std::wstring peerAddress_;
     std::thread controls_;
+    std::atomic<HWND> controlsWindow_{nullptr};
     std::atomic_bool endedByHost_{false};
     tailrtc_t* transport_ = nullptr;
     tailrtc_video_codec_t negotiatedCodec_ = TAILRTC_CODEC_H264;

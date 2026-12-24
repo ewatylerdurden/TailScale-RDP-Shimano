@@ -98,6 +98,13 @@ Session::~Session() {
         tailrtc_destroy(transport_);
         transport_ = nullptr;
     }
+    // A title-bar drag or an open system menu keeps the controls thread in a modal
+    // loop that never reads closed_. Cancel that loop and close the window, so the
+    // join below cannot freeze the host thread.
+    if (HWND controlsWindow = controlsWindow_.load()) {
+        PostMessageW(controlsWindow, WM_CANCELMODE, 0, 0);
+        PostMessageW(controlsWindow, WM_CLOSE, 0, 0);
+    }
     if (controls_.joinable()) controls_.join();
     if (timerPeriodActive_) {
         timeEndPeriod(1);
@@ -109,7 +116,8 @@ void Session::onConnectedCb(void* ud) {
     auto* self = static_cast<Session*>(ud);
     if (!self->connected_.exchange(true) && !self->closed_.load()) {
         self->controls_ = std::thread([self] {
-            runGuestControls(self->input_, self->closed_, self->peerAddress_, false, &self->endedByHost_);
+            runGuestControls(self->input_, self->closed_, self->peerAddress_, false, &self->endedByHost_,
+                             &self->controlsWindow_);
         });
     }
     self->connectedAtMs_.store(GetTickCount64(), std::memory_order_release);

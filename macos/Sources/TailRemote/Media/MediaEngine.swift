@@ -556,7 +556,12 @@ private final class ActiveSession {
             self.connected = true
             self.guestPanel = GuestPanel(peer: self.peerLabel, controls: self.controls) { [weak self] in
                 self?.sendMessage("session-ended")
-                self?.didFinish?()
+                // The panel already turned access off. Wait briefly so the message can
+                // leave before the transport closes; else the viewer reconnects by itself.
+                Task { @MainActor [weak self] in
+                    try? await Task.sleep(nanoseconds: 50_000_000)
+                    self?.didFinish?()
+                }
             }
             self.startCursorPolling()
             if self.captureStarted {
