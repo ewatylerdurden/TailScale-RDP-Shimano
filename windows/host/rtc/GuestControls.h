@@ -129,19 +129,19 @@ inline bool runGuestControls(Input& input, std::atomic_bool& closed,
         if (target != GuestTarget::Other && guestPress(msg.message, msg.wParam)) {
             INPUT_MESSAGE_SOURCE source{};
             const bool hardware = GetCurrentInputMessageSource(&source) && source.originId == IMO_HARDWARE;
-            wchar_t shown[96]{};
+            wchar_t text[96]{}; // read back by the smoke test only
             switch (guestClick(access, target, msg.message, msg.wParam, hardware)) {
             case GuestClick::Changed:
                 apply();
                 showHint(false);
-                GetWindowTextW(info, shown, 96);
-                hintRestored = hintRestored && wcscmp(shown, city::hintText) == 0;
+                if (smoke) GetWindowTextW(info, text, 96);
+                hintRestored = hintRestored && (!smoke || wcscmp(text, city::hintText) == 0);
                 break;
             case GuestClick::Refused:
                 ++refused;
                 showHint(true);
-                GetWindowTextW(info, shown, 96);
-                refusalShown = refusalShown && wcscmp(shown, city::refusedText) == 0;
+                if (smoke) GetWindowTextW(info, text, 96);
+                refusalShown = refusalShown && (!smoke || wcscmp(text, city::refusedText) == 0);
                 break;
             case GuestClick::Ignored:
                 break;

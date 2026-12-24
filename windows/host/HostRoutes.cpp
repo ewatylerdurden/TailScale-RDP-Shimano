@@ -405,7 +405,7 @@ void registerCommonRoutes(http::Server& srv, bool isDirect, const bool& test,
     });
     srv.Post("/api/update/check", [&, isDirect](const Req& r, Res& res) {
         if (isDirect || !local(r)) return replyError(res, "Local access required.", 403);
-        replyError(res, "Check the Shimano repository for updates.", 403);
+        replyError(res, updater::shimanoUpdateNotice, 403);
     });
     srv.Post("/api/update/install", [](const Req&, Res& res) {
         replyError(res, "Upstream updates do not include guest controls", 403);

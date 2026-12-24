@@ -478,9 +478,7 @@ void startUpdateCheck(bool manual) {
         return;
     dialogs.updateCheckBusy = true;
     HWND owner = mainWindow;
-    std::string lang = model.language;
-    std::string skipped = model.skippedUpdateVersion;
-    std::thread([owner, lang, manual, skipped] {
+    std::thread([owner, manual] {
         bool hostReachable = false;
         auto result = std::make_unique<tv::updater::CheckResult>();
         if (auto hostDoc = requestHostUpdateCheck(manual, hostReachable)) {
@@ -495,10 +493,8 @@ void startUpdateCheck(bool manual) {
             }
         } else if (!hostReachable) {
             // Shimano never asks the upstream update feed: that feed serves TailRemote, not this fork.
-            (void)lang;
-            (void)skipped;
             result->currentVersion = tv::updater::currentVersion();
-            result->error = "Check the Shimano repository for updates.";
+            result->error = tv::updater::shimanoUpdateNotice;
         } else {
             result->currentVersion = tv::updater::currentVersion();
             result->error = "Host update check failed.";
@@ -516,10 +512,8 @@ void startUpdateInstall() {
     render();
 
     HWND owner = mainWindow;
-    auto fallbackInfo = dialogs.activeUpdateInfo;
-    std::string lang = model.language;
     DWORD pid = GetCurrentProcessId();
-    std::thread([owner, fallbackInfo, lang, pid] {
+    std::thread([owner, pid] {
         bool hostReachable = false;
         auto started = startHostUpdateInstall(true, pid, hostReachable);
         auto result = std::make_unique<tv::updater::ApplyResult>();
@@ -574,9 +568,7 @@ void startUpdateInstall() {
             }
         } else if (!hostReachable) {
             // Shimano never downloads or installs an upstream TailRemote update.
-            (void)fallbackInfo;
-            (void)lang;
-            result->error = "Check the Shimano repository for updates.";
+            result->error = tv::updater::shimanoUpdateNotice;
         } else {
             result->error = "No update available.";
         }

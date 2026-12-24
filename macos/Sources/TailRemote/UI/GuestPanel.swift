@@ -1,5 +1,9 @@
 import AppKit
 
+// The same two hint lines as city::hintText and city::refusedText on Windows.
+private let guestHintText = "Na sluiten blijft je scherm zichtbaar."
+private let guestRefusedText = "Geweigerd: alleen deze computer kan bediening geven."
+
 // One local panel per connection. Never store these permissions in preferences.
 @MainActor
 final class GuestPanel: NSObject, NSWindowDelegate {
@@ -9,7 +13,7 @@ final class GuestPanel: NSObject, NSWindowDelegate {
     private let mouse = NSSwitch()
     private let keyboard = NSSwitch()
     private let revoke = NSButton(title: "Alleen kijken", target: nil, action: nil)
-    private let hint = NSTextField(labelWithString: "Na sluiten blijft je scherm zichtbaar.")
+    private let hint = NSTextField(labelWithString: guestHintText)
     private let controls: PlatformInputSession
     private let finish: () -> Void
     private var ended = false
@@ -90,8 +94,7 @@ final class GuestPanel: NSObject, NSWindowDelegate {
 
     // A refused switch says why, so a forwarded click does not look like a broken switch.
     private func showHint(refused: Bool) {
-        hint.stringValue = refused ? "Geweigerd: alleen deze computer kan bediening geven."
-                                   : "Na sluiten blijft je scherm zichtbaar."
+        hint.stringValue = refused ? guestRefusedText : guestHintText
         hint.textColor = refused ? NSColor(srgbRed: 1, green: 0.424, blue: 0.561, alpha: 1) : .secondaryLabelColor
     }
 

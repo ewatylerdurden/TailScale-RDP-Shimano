@@ -184,15 +184,21 @@ final class MediaEngine {
     /// A missing or empty address never matches.
     static func grantsMouseAccess(mouseAllowed: Bool, peerAddress: String?,
                                   tailscaleIPs: [String]?, to address: String?) -> Bool {
-        guard mouseAllowed, let address, !address.isEmpty else { return false }
+        mouseAllowed && matchesViewer(peerAddress: peerAddress, tailscaleIPs: tailscaleIPs, address: address)
+    }
+
+    /// True when a request from this address comes from the viewer of a session.
+    /// A missing or empty address never matches.
+    static func matchesViewer(peerAddress: String?, tailscaleIPs: [String]?, address: String?) -> Bool {
+        guard let address, !address.isEmpty else { return false }
         return peerAddress == address || tailscaleIPs?.contains(address) == true
     }
 
     /// True when the viewer at this address opened this session. Uses the mouse-access match rule.
     func ownsSession(sessionID: String, address: String?) -> Bool {
         guard let session = sessions[sessionID] else { return false }
-        return MediaEngine.grantsMouseAccess(mouseAllowed: true, peerAddress: session.peerAddress,
-                                             tailscaleIPs: session.viewer?.TailscaleIPs, to: address)
+        return MediaEngine.matchesViewer(peerAddress: session.peerAddress,
+                                         tailscaleIPs: session.viewer?.TailscaleIPs, address: address)
     }
 
     func endDirectViewers() {

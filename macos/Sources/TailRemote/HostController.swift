@@ -631,8 +631,9 @@ final class HostController {
                 response = try await handleSessionPost(req)
             case ("GET", let p) where p.hasPrefix("/api/sessions/") && p.hasSuffix("/stats"):
                 let path = p.split(separator: "/")
-                if path.count == 4 { try requireSessionOwner(req, sessionID: String(path[2])) }
-                guard path.count == 4, let stats = await media.stats(sessionID: String(path[2])) else {
+                guard path.count == 4 else { throw PlatformError("Session closed.", status: 404) }
+                try requireSessionOwner(req, sessionID: String(path[2]))
+                guard let stats = await media.stats(sessionID: String(path[2])) else {
                     throw PlatformError("Session closed.", status: 404)
                 }
                 response = stats

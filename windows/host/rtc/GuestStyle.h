@@ -8,6 +8,7 @@ constexpr COLORREF background = RGB(15, 15, 36);
 constexpr COLORREF primary = RGB(85, 228, 255);
 constexpr COLORREF white = RGB(241, 239, 255);
 constexpr COLORREF muted = RGB(181, 184, 212);
+constexpr COLORREF warning = RGB(255, 108, 143);
 enum Item { Identity = 1, Mouse, Keyboard, Hint, Revoke, Stop };
 
 inline bool contrast() {
@@ -92,7 +93,7 @@ inline LRESULT CALLBACK paintButton(HWND button, UINT msg, WPARAM w, LPARAM l, U
                                  : (pressed ? RGB(34, 55, 85) : RGB(28, 29, 55)));
         SetDCPenColor(dc, stop ? RGB(166, 65, 103) : RGB(68, 73, 111));
         RoundRect(dc, 0, 0, width, height, px(18), px(18));
-        SetTextColor(dc, stop ? RGB(255, 108, 143) : primary);
+        SetTextColor(dc, stop ? warning : primary);
         DrawTextW(dc, text, -1, &bounds, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
     }
     // Keyboard focus ring, shown once the user navigates with Tab.
@@ -187,7 +188,7 @@ inline LRESULT CALLBACK guestWindow(HWND hwnd, UINT msg, WPARAM w, LPARAM l) {
         }
         SetBkColor(dc, background);
         const int item = GetDlgCtrlID(reinterpret_cast<HWND>(l));
-        SetTextColor(dc, item == Identity ? white : item == Hint && style->refused ? RGB(255, 108, 143) : muted);
+        SetTextColor(dc, item == Identity ? white : item == Hint && style->refused ? warning : muted);
         return reinterpret_cast<LRESULT>(brush);
     }
     return DefWindowProcW(hwnd, msg, w, l);
