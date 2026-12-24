@@ -288,6 +288,10 @@ ApplyResult downloadAndApplyUpdate(const UpdateInfo& info,
                                    const std::function<void(ApplyStage)>& onStage,
                                    const std::function<void(double)>& onProgress) {
     ApplyResult res;
+    if (!upstreamUpdatesEnabled) {
+        res.error = shimanoUpdateNotice;
+        return res;
+    }
     if (info.urls.empty() || !detail::isValidSha256Hex(info.sha256)) {
         res.error = "Invalid update metadata";
         return res;
@@ -424,6 +428,7 @@ ApplyResult downloadAndApplyUpdate(const UpdateInfo& info,
 
 int runApplyUpdate(const std::vector<std::wstring>& args) {
     // args: ["--apply-update", sourceDir, targetDir, relaunchPanel, panelPid]
+    if (!upstreamUpdatesEnabled) return 1;
     if (args.size() < 5) return 1;
     std::wstring sourceDir = args[1];
     std::wstring targetDir = args[2];

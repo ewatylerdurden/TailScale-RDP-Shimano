@@ -153,6 +153,10 @@ CheckResult checkForUpdates(const std::string& resolvedLang, bool manual,
                             const std::wstring& manifestUrlOverride) {
     CheckResult res;
     res.currentVersion = currentVersion();
+    if (!upstreamUpdatesEnabled) {
+        res.error = shimanoUpdateNotice;
+        return res;
+    }
 
     std::string body, err;
     const std::wstring url = manifestUrlOverride.empty() ? std::wstring(kManifestUrl) : manifestUrlOverride;

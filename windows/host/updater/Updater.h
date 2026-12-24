@@ -91,6 +91,10 @@ private:
 std::string currentVersion();
 // Shimano never installs an upstream TailRemote update. Every update entry point answers with this.
 inline constexpr char shimanoUpdateNotice[] = "Check the Shimano repository for updates.";
+// The one switch for upstream app updates. While it is false, checkForUpdates and
+// downloadAndApplyUpdate return shimanoUpdateNotice without network access, and
+// runApplyUpdate exits. A caller that an upstream merge brings back cannot pass it.
+inline constexpr bool upstreamUpdatesEnabled = false;
 
 // Compares two semver strings; returns true if remote > current.
 bool isNewerVersion(const std::string& remote, const std::string& current);
