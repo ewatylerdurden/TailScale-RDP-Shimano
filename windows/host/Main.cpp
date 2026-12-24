@@ -317,7 +317,9 @@ LRESULT CALLBACK messages(HWND window, UINT msg, WPARAM w, LPARAM l) {
 }
 int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR args, int show) {
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
-    const std::wstring_view mode(args ? args : L"");
+    std::wstring_view mode(args ? args : L"");
+    // Some launchers (Windows PowerShell 5.1 Start-Process) add a trailing space.
+    while (!mode.empty() && (mode.back() == L' ' || mode.back() == L'\t')) mode.remove_suffix(1);
     if (mode == L"--panel-preview") return tv::runPanel(instance, mode, show);
     if (mode == L"--controls-test" || mode == L"--controls-preview") {
         tv::Input dummy(RECT{});
@@ -354,7 +356,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR args, int show) {
     }
     auto cliArgs = tv::commandLineArgs();
     if (tv::isCliCommand(cliArgs)) return tv::runCli(cliArgs, true);
-    std::wstring_view arg(args ? args : L"");
+    const std::wstring_view arg = mode; // trimmed above, so "--tray " still means --tray
     if (arg == L"--service") return tv::runService();
     if (arg == L"--install-service") return tv::installService();
     if (arg == L"--uninstall-service") return tv::uninstallService();

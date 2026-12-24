@@ -41,6 +41,12 @@ inline LRESULT CALLBACK paintButton(HWND button, UINT msg, WPARAM w, LPARAM l, U
         RemoveWindowSubclass(button, paintButton, id);
         return DefSubclassProc(button, msg, w, l);
     }
+    // The native control may paint its own focus rectangle: repaint over it.
+    if (msg == WM_SETFOCUS || msg == WM_KILLFOCUS || msg == WM_UPDATEUISTATE) {
+        const LRESULT result = DefSubclassProc(button, msg, w, l);
+        if (!contrast()) InvalidateRect(button, nullptr, FALSE);
+        return result;
+    }
     if ((msg != WM_PAINT && msg != WM_PRINTCLIENT) || contrast())
         return DefSubclassProc(button, msg, w, l);
     PAINTSTRUCT ps{};
@@ -89,6 +95,13 @@ inline LRESULT CALLBACK paintButton(HWND button, UINT msg, WPARAM w, LPARAM l, U
         SetTextColor(dc, stop ? RGB(255, 108, 143) : primary);
         DrawTextW(dc, text, -1, &bounds, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
     }
+    // Keyboard focus ring, shown once the user navigates with Tab.
+    if (GetFocus() == button && !(SendMessageW(button, WM_QUERYUISTATE, 0, 0) & UISF_HIDEFOCUS)) {
+        SelectObject(dc, GetStockObject(NULL_BRUSH));
+        SelectObject(dc, GetStockObject(DC_PEN));
+        SetDCPenColor(dc, primary);
+        RoundRect(dc, 1, 1, width - 1, height - 1, px(18), px(18));
+    }
     RestoreDC(dc, saved);
     if (msg == WM_PAINT) EndPaint(button, &ps);
     return 0;
@@ -98,6 +111,7 @@ struct GuestStyle {
     static constexpr int width = 416, height = 338, bannerHeight = 93;
     HFONT body{}, title{}, caption{};
     int dpi = 96;
+    bool refused = false; // the hint shows a refused grant in the warning color
     ~GuestStyle() {
         for (auto font : {body, title, caption}) if (font) DeleteObject(font);
     }
@@ -139,6 +153,10 @@ inline LRESULT CALLBACK guestWindow(HWND hwnd, UINT msg, WPARAM w, LPARAM l) {
         auto cs = reinterpret_cast<CREATESTRUCTW*>(l);
         SetWindowLongPtrW(hwnd, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(cs->lpCreateParams));
     }
+    // A WM_CLOSE sent from another thread destroys the window inside GetMessageW,
+    // which then has no timer to wake it. WM_QUIT ends the guest-control loop so
+    // access is revoked and the session thread can finish.
+    if (msg == WM_DESTROY) PostQuitMessage(0);
     auto style = reinterpret_cast<GuestStyle*>(GetWindowLongPtrW(hwnd, GWLP_USERDATA));
     if (msg == WM_DPICHANGED && style && GetDlgItem(hwnd, Stop)) {
         style->layout(hwnd, HIWORD(w), reinterpret_cast<RECT*>(l));
@@ -168,7 +186,8 @@ inline LRESULT CALLBACK guestWindow(HWND hwnd, UINT msg, WPARAM w, LPARAM l) {
             return 1;
         }
         SetBkColor(dc, background);
-        SetTextColor(dc, GetDlgCtrlID(reinterpret_cast<HWND>(l)) == Identity ? white : muted);
+        const int item = GetDlgCtrlID(reinterpret_cast<HWND>(l));
+        SetTextColor(dc, item == Identity ? white : item == Hint && style->refused ? RGB(255, 108, 143) : muted);
         return reinterpret_cast<LRESULT>(brush);
     }
     return DefWindowProcW(hwnd, msg, w, l);

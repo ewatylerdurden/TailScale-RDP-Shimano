@@ -54,6 +54,8 @@ Enable the mouse or keyboard separately for each guest. **Bediening uitzetten** 
 <summary>What changed in Shimano</summary>
 
 - Every connection starts in view-only mode. Turning off input releases held keys and mouse buttons.
+- Only a click on the host can turn access on. The guest's own input is always refused, and the panel shows **Geweigerd**. Any click can still turn access off.
+- On Windows, a click forwarded by Deskflow or Remote Desktop is refused too. Tab and Space only turn access off. Windows counts accessibility tools such as the on-screen keyboard, Narrator and Voice Access as local input, and a guest with control can open them. On a Mac, clicks that other apps send are not filtered. Give control only to people you trust.
 - A guest needs mouse access to change a display resolution or to add or remove a virtual display. The host can always do this in its own panel.
 - Night City is the default on both desktops and in the browser. Open **Maxxing** or **Data Saver** and choose **Theme** to change the viewer colors.
 - Clipboard sync, file transfer, Remote Unlock and upstream update installation are disabled. Launch at login is opt-in. The original Linux code has no Shimano guest controls.

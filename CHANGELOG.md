@@ -1,5 +1,16 @@
 # Changelog
 
+## TailScale RDP Shimano · 22 December 2026
+
+Clearer guest panel switches.
+
+- **A refused switch says why.** A refused click now shows **Geweigerd: alleen deze computer kan bediening geven.** in the warning color, on Windows and Mac. On Windows, only a physical click on the host can turn access on, so a click forwarded by Deskflow or Remote Desktop is refused too. Windows counts accessibility tools such as the on-screen keyboard, Narrator and Voice Access as physical input, and a guest who already has control can open them. On a Mac, only the guest's own clicks are refused; clicks that other apps send are not filtered. Any click can still turn access off.
+- **Windows: a fast double-click switches twice.** The second click of a double-click used to be ignored.
+- **Windows: keyboard use.** Tab moves between the switches and buttons, and a focus ring shows where you are. Space presses Alleen kijken and Stop sessie, and turns a switch off. Space never turns a switch on: Windows reports on-screen keyboard keys as hardware input.
+- **Windows: closing the guest panel from another program now always revokes access.** A close request sent from another thread used to leave the panel loop waiting, with access still on and the session unable to end.
+- **Windows: a trailing space after a start option no longer changes it.** Windows PowerShell 5.1 adds one. The host then exited without a message, and `--tray ` opened the panel.
+- Tests: `test_input` checks the switch rules. The controls smoke test checks the refusal message, the 200% layout and the close path, and also runs with a trailing space.
+
 ## TailScale RDP Shimano · 21 December 2026
 
 Fixes from the code review of the guest controls.

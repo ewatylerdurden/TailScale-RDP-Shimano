@@ -9,6 +9,7 @@ final class GuestPanel: NSObject, NSWindowDelegate {
     private let mouse = NSSwitch()
     private let keyboard = NSSwitch()
     private let revoke = NSButton(title: "Alleen kijken", target: nil, action: nil)
+    private let hint = NSTextField(labelWithString: "Na sluiten blijft je scherm zichtbaar.")
     private let controls: PlatformInputSession
     private let finish: () -> Void
     private var ended = false
@@ -50,7 +51,6 @@ final class GuestPanel: NSObject, NSWindowDelegate {
             button.state = .off
             window.contentView?.addSubview(button)
         }
-        let hint = NSTextField(labelWithString: "Na sluiten blijft je scherm zichtbaar.")
         hint.textColor = .secondaryLabelColor
         hint.font = .systemFont(ofSize: 13)
         hint.frame = NSRect(x: 22, y: 76, width: 372, height: 24)
@@ -79,11 +79,20 @@ final class GuestPanel: NSObject, NSWindowDelegate {
                   cg.getIntegerValueField(.eventSourceUserData) != PlatformInputSession.eventMarker
             else {
                 sender.state = .off
+                showHint(refused: true)
                 return
             }
         }
         controls.setGuestAccess(mouse: mouse.state == .on, keyboard: keyboard.state == .on)
         updateRevokeTitle()
+        showHint(refused: false)
+    }
+
+    // A refused switch says why, so a forwarded click does not look like a broken switch.
+    private func showHint(refused: Bool) {
+        hint.stringValue = refused ? "Geweigerd: alleen deze computer kan bediening geven."
+                                   : "Na sluiten blijft je scherm zichtbaar."
+        hint.textColor = refused ? NSColor(srgbRed: 1, green: 0.424, blue: 0.561, alpha: 1) : .secondaryLabelColor
     }
 
     // The revoke button says what a click does: with no access on, the guest already only views.
@@ -96,6 +105,7 @@ final class GuestPanel: NSObject, NSWindowDelegate {
         keyboard.state = .off
         controls.setGuestAccess(mouse: false, keyboard: false)
         updateRevokeTitle()
+        showHint(refused: false)
     }
 
     @objc private func end() {

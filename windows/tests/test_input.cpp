@@ -1,4 +1,5 @@
 #include "../host/rtc/Input.h"
+#include "../host/rtc/GuestClick.h"
 
 #include <cstdint>
 #include <cstdio>
@@ -658,6 +659,34 @@ void testLiveSendInput() {
     }
 }
 
+// The local guest window: only a physical device grants access, any source revokes it,
+// and the second click of a double click counts as a press.
+void testGuestClick() {
+    const UINT down = WM_LBUTTONDOWN, dbl = WM_LBUTTONDBLCLK, keyUp = WM_KEYUP;
+    GuestAccess a;
+    CHECK(guestClick(a, GuestTarget::Mouse, down, 0, false) == GuestClick::Refused);
+    CHECK(guestClick(a, GuestTarget::Keyboard, keyUp, VK_SPACE, false) == GuestClick::Refused);
+    CHECK(!a.mouse && !a.keyboard);
+    CHECK(guestClick(a, GuestTarget::Mouse, down, 0, true) == GuestClick::Changed && a.mouse);
+    CHECK(guestClick(a, GuestTarget::Mouse, dbl, 0, true) == GuestClick::Changed && !a.mouse);
+    // Space never grants, even as "hardware": the on-screen keyboard reports keys that way.
+    CHECK(guestClick(a, GuestTarget::Keyboard, keyUp, VK_SPACE, true) == GuestClick::Refused && !a.keyboard);
+    CHECK(guestClick(a, GuestTarget::Keyboard, down, 0, true) == GuestClick::Changed && a.keyboard);
+    CHECK(guestClick(a, GuestTarget::Keyboard, keyUp, VK_SPACE, true) == GuestClick::Changed && !a.keyboard);
+    CHECK(guestClick(a, GuestTarget::Keyboard, down, 0, true) == GuestClick::Changed && a.keyboard);
+    // A forwarded or remote press may switch a permission off, never on.
+    CHECK(guestClick(a, GuestTarget::Keyboard, down, 0, false) == GuestClick::Changed && !a.keyboard);
+    CHECK(guestClick(a, GuestTarget::Keyboard, down, 0, false) == GuestClick::Refused && !a.keyboard);
+    a.mouse = a.keyboard = true;
+    CHECK(guestClick(a, GuestTarget::Off, down, 0, false) == GuestClick::Changed && !a.mouse && !a.keyboard);
+    // Other messages and other controls change nothing.
+    a.mouse = true;
+    CHECK(guestClick(a, GuestTarget::Mouse, WM_LBUTTONUP, 0, true) == GuestClick::Ignored && a.mouse);
+    CHECK(guestClick(a, GuestTarget::Mouse, WM_KEYDOWN, VK_SPACE, true) == GuestClick::Ignored && a.mouse);
+    CHECK(guestClick(a, GuestTarget::Mouse, keyUp, VK_RETURN, true) == GuestClick::Ignored && a.mouse);
+    CHECK(guestClick(a, GuestTarget::Other, down, 0, true) == GuestClick::Ignored && a.mouse);
+}
+
 } // namespace
 
 int main(int argc, char** argv) {
@@ -689,10 +718,14 @@ int main(int argc, char** argv) {
     input.setAccess(false, false);
     CHECK(sink.events.size() == 1 && (sink.events[0].ki.dwFlags & KEYEVENTF_KEYUP));
     sink.clear();
+    input.setAccess(true, true);
+    CHECK(input.hasAccess());
     input.disconnect();
     input.setAccess(true, true);
+    CHECK(!input.hasAccess());
     send();
     CHECK(sink.events.empty());
+    testGuestClick();
     testScanCodeMapping();
     testHeldKeysRepeatReleaseAndMalformed();
     testMouseButtonsAndXButtons();

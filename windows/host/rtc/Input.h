@@ -17,6 +17,8 @@ public:
     void release();
     void setAccess(bool mouse, bool keyboard);
     bool mouseAllowed() { std::lock_guard lock(mutex_); return allowMouse_ && !disconnected_; }
+    // True while any guest input passes the gate.
+    bool hasAccess() { std::lock_guard lock(mutex_); return (allowMouse_ || allowKeyboard_) && !disconnected_; }
     void disconnect();
 private:
     void sendInputs(UINT count, INPUT* events);
