@@ -435,7 +435,7 @@ export function initSession({
           return;
         }
         if (data === 'session-ended') {
-          showSessionEnd('The host ended this session.');
+          showSessionEnd(t('conn.hostEnded'));
           return;
         }
         if (data === 'direction-switched') showSessionEnd(t('conn.directionSwitched'));

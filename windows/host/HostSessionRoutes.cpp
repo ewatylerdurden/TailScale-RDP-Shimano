@@ -334,7 +334,9 @@ void registerSessionRoutes(http::Server& srv, bool isDirect, const bool& test,
         reply(res, doc);
     };
     // These routes bypass the per-session input controls, including click/paste.
-#if 0
+    // The guest host never registers them: SHIMANO_ENABLE_UPSTREAM_TRANSFER_ROUTES is
+    // never defined in any Shimano build. The code stays only to keep upstream merges small.
+#ifdef SHIMANO_ENABLE_UPSTREAM_TRANSFER_ROUTES
     auto handleDropTarget = [&transfer](double normX, double normY, const std::string& displayId, Res& res) {
         if (!std::isfinite(normX) || !std::isfinite(normY)) {
             return replyError(res, "Supply finite x and y coordinates.", 400);
@@ -522,7 +524,7 @@ void registerSessionRoutes(http::Server& srv, bool isDirect, const bool& test,
         res.set_header("X-Frame-Options", "DENY");
         res.set_header("Content-Disposition", "attachment; filename=\"" + ascii + "\"; filename*=UTF-8''" + encoded);
     });
-    #endif
+#endif // SHIMANO_ENABLE_UPSTREAM_TRANSFER_ROUTES
     srv.Get("/api/sessions/{session}/stats", sessionRoute);
     srv.Post("/api/sessions/{session}/audio", sessionRoute);
     srv.Post("/api/sessions/{session}/stream", sessionRoute);

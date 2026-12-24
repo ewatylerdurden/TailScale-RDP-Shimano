@@ -8,6 +8,7 @@ final class GuestPanel: NSObject, NSWindowDelegate {
                                  backing: .buffered, defer: false)
     private let mouse = NSSwitch()
     private let keyboard = NSSwitch()
+    private let revoke = NSButton(title: "Alleen kijken", target: nil, action: nil)
     private let controls: PlatformInputSession
     private let finish: () -> Void
     private var ended = false
@@ -37,25 +38,26 @@ final class GuestPanel: NSObject, NSWindowDelegate {
 
         for (index, button) in [mouse, keyboard].enumerated() {
             let y = CGFloat(166 - index * 42)
-            let title = index == 0 ? "Mouse" : "Keyboard"
+            let title = index == 0 ? "Muis" : "Toetsenbord"
             let label = NSTextField(labelWithString: title)
             label.font = .systemFont(ofSize: 14, weight: .medium)
             label.frame = NSRect(x: 22, y: y, width: 260, height: 22)
             window.contentView?.addSubview(label)
             button.frame = NSRect(x: 350, y: y, width: 44, height: 24)
-            button.setAccessibilityLabel("Allow " + title)
+            button.setAccessibilityLabel(title + " toestaan")
             button.target = self
             button.action = #selector(change(_:))
             button.state = .off
             window.contentView?.addSubview(button)
         }
-        let hint = NSTextField(labelWithString: "Closing this window leaves the screen visible.")
+        let hint = NSTextField(labelWithString: "Na sluiten blijft je scherm zichtbaar.")
         hint.textColor = .secondaryLabelColor
         hint.font = .systemFont(ofSize: 13)
         hint.frame = NSRect(x: 22, y: 76, width: 372, height: 24)
         window.contentView?.addSubview(hint)
-        let revoke = NSButton(title: "View only", target: self, action: #selector(block))
-        let stop = NSButton(title: "End session", target: self, action: #selector(end))
+        revoke.target = self
+        revoke.action = #selector(block)
+        let stop = NSButton(title: "Stop sessie", target: self, action: #selector(end))
         revoke.frame = NSRect(x: 16, y: 17, width: 187, height: 40)
         stop.frame = NSRect(x: 213, y: 17, width: 187, height: 40)
         revoke.contentTintColor = HubTheme.cyan
@@ -81,12 +83,19 @@ final class GuestPanel: NSObject, NSWindowDelegate {
             }
         }
         controls.setGuestAccess(mouse: mouse.state == .on, keyboard: keyboard.state == .on)
+        updateRevokeTitle()
+    }
+
+    // The revoke button says what a click does: with no access on, the guest already only views.
+    private func updateRevokeTitle() {
+        revoke.title = mouse.state == .on || keyboard.state == .on ? "Bediening uitzetten" : "Alleen kijken"
     }
 
     @objc private func block() {
         mouse.state = .off
         keyboard.state = .off
         controls.setGuestAccess(mouse: false, keyboard: false)
+        updateRevokeTitle()
     }
 
     @objc private func end() {

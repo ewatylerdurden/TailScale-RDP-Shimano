@@ -17,7 +17,7 @@ enum TailRemoteCLI {
     static func activateExistingIfRunning() {
         let myPID = ProcessInfo.processInfo.processIdentifier
         let existing = NSRunningApplication
-            .runningApplications(withBundleIdentifier: "io.github.ewatylerdurden.shimano")
+            .runningApplications(withBundleIdentifier: ShimanoBuild.bundleID)
             .contains { $0.processIdentifier != myPID }
         guard existing else { return }
         let status = (try? runOpen(["-a", resolveAppBundleURL().path])) ?? 0
@@ -117,7 +117,7 @@ enum TailRemoteCLI {
 
     @inline(never)
     private static func runStop() -> Int32 {
-        let running = NSRunningApplication.runningApplications(withBundleIdentifier: "io.github.ewatylerdurden.shimano")
+        let running = NSRunningApplication.runningApplications(withBundleIdentifier: ShimanoBuild.bundleID)
         let myPID = ProcessInfo.processInfo.processIdentifier
         var stopped = 0
         for app in running where app.processIdentifier != myPID {

@@ -410,8 +410,23 @@ void registerCommonRoutes(http::Server& srv, bool isDirect, const bool& test,
     srv.Post("/api/update/install", [](const Req&, Res& res) {
         replyError(res, "Upstream updates do not include guest controls", 403);
     });
-    auto displayModeRoute = [&, ownerOf](const Req& r, Res& res) {
+    // View-only guests must not change host displays. Allowed: the local panel and CLI,
+    // or a viewer who owns a live session that has mouse access right now.
+    // This takes `mutex`, which is not recursive: call it before locking `mutex`.
+    auto mayChangeDisplays = [&, ownerOf, isDirect](const Req& r) {
+        if (!isDirect && local(r)) return true;
+        const std::string owner = ownerOf(r);
+        if (owner.empty()) return false;
+        std::lock_guard lock(mutex);
+        return std::any_of(sessions.begin(), sessions.end(), [&](const auto& i) {
+            return i.second.owner == owner && i.second.session && i.second.session->mouseAllowed();
+        });
+    };
+    static constexpr std::string_view displayAccessError = "Mouse access is required to change displays.";
+    auto displayModeRoute = [&, ownerOf, mayChangeDisplays](const Req& r, Res& res) {
         if (!physicalModes) return replyError(res, "Physical display modes unavailable", 404);
+        if (r.method != "GET" && r.method != "HEAD" && !mayChangeDisplays(r))
+            return replyError(res, displayAccessError, 403);
         std::unique_lock lock(mutex);
         auto list=available();
         const std::string reqId = r.segment;
@@ -514,8 +529,9 @@ void registerCommonRoutes(http::Server& srv, bool isDirect, const bool& test,
         for (const auto& s : toNotify) s->displayChanged();
         reply(res, responseDoc);
     };
-    srv.Post("/api/displays", [&](const Req& r, Res& res) {
+    srv.Post("/api/displays", [&, mayChangeDisplays](const Req& r, Res& res) {
         if (!physicalModes) return replyError(res, "Virtual displays unavailable", 404);
+        if (!mayChangeDisplays(r)) return replyError(res, displayAccessError, 403);
         auto bodyDoc = parseBody(r.body);
         if (!bodyDoc) return replyError(res, "Invalid JSON body", 400);
         auto body = bodyDoc.root();
@@ -566,8 +582,9 @@ void registerCommonRoutes(http::Server& srv, bool isDirect, const bool& test,
         modes::writeRow(outDoc.root(), *d);
         reply(res, outDoc);
     });
-    srv.Delete("/api/displays/{id}", [&](const Req& r, Res& res) {
+    srv.Delete("/api/displays/{id}", [&, mayChangeDisplays](const Req& r, Res& res) {
         if (!physicalModes) return replyError(res, "Virtual displays unavailable", 404);
+        if (!mayChangeDisplays(r)) return replyError(res, displayAccessError, 403);
         const std::string reqId = r.segment;
         auto list = available();
         auto d = (reqId == "virtual")

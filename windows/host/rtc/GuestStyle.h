@@ -37,6 +37,10 @@ inline void drawBanner(HDC dc, int width, int height) {
 // Preserve the native checkbox role and check state. This procedure only
 // paints. All access changes are still handled by the local input gate.
 inline LRESULT CALLBACK paintButton(HWND button, UINT msg, WPARAM w, LPARAM l, UINT_PTR id, DWORD_PTR) {
+    if (msg == WM_NCDESTROY) {
+        RemoveWindowSubclass(button, paintButton, id);
+        return DefSubclassProc(button, msg, w, l);
+    }
     if ((msg != WM_PAINT && msg != WM_PRINTCLIENT) || contrast())
         return DefSubclassProc(button, msg, w, l);
     PAINTSTRUCT ps{};

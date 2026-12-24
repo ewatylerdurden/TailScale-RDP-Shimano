@@ -17,7 +17,7 @@ Share your screen over Tailscale. Guests join in a browser with view-only access
 
 1. **Start.** On Windows, extract the ZIP and open `TailRemote.exe`. On Mac, open the DMG, drag **TailScale RDP Shimano** to **Applications** and open it there.
 2. **Share.** Connect both devices to [Tailscale](https://tailscale.com/download). Hide private content on all screens before [granting access](https://tailscale.com/docs/features/sharing). Send the HTTPS link from **Copy Link** privately. Guests can see your screen immediately.
-3. **Stop.** Choose **Stop sessie** or **End session**. Quit Shimano and revoke temporary access in Tailscale to prevent reconnection.
+3. **Stop.** Choose **Stop sessie**. Quit Shimano and revoke temporary access in Tailscale to prevent reconnection.
 
 **Watching from a MacBook?** Open the link in Safari or Chrome. No Shimano download needed.
 
@@ -46,7 +46,7 @@ Select an illustration to see the corresponding screenshot.
 
 <img src="docs/assets/shimano-native.png" width="960" alt="Night City on Windows with Copy Link on the left and separate mouse and keyboard switches on the right. The devices in this preview are fictional." />
 
-Enable the mouse or keyboard separately for each guest. **Bediening uitzetten** on Windows or **View only** on Mac revokes both. Closing the guest panel leaves the screen visible.
+Enable the mouse or keyboard separately for each guest. **Bediening uitzetten** revokes both. Closing the guest panel leaves the screen visible.
 
 [See what the guest sees when you end a session](docs/assets/shimano-ended_17-12_0010.png)
 
@@ -54,6 +54,7 @@ Enable the mouse or keyboard separately for each guest. **Bediening uitzetten** 
 <summary>What changed in Shimano</summary>
 
 - Every connection starts in view-only mode. Turning off input releases held keys and mouse buttons.
+- A guest needs mouse access to change a display resolution or to add or remove a virtual display. The host can always do this in its own panel.
 - Night City is the default on both desktops and in the browser. Open **Maxxing** or **Data Saver** and choose **Theme** to change the viewer colors.
 - Clipboard sync, file transfer, Remote Unlock and upstream update installation are disabled. Launch at login is opt-in. The original Linux code has no Shimano guest controls.
 

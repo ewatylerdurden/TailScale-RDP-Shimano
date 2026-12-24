@@ -10,7 +10,9 @@ Use Tailscale mode where possible. Direct LAN mode uses HTTP for the viewer and 
 
 Only give control to a trusted person. Either device can have broad effects. For example, a mouse can operate an on-screen keyboard. Both switches filter input from this application. Neither isolates the Windows or macOS account.
 
-To revoke input, choose **Bediening uitzetten** or **View only**. Closing that panel also revokes input but leaves the screen visible. **Stop sessie** or **End session** ends the current session. A dropped connection can trigger a viewer retry. Quit the host and revoke guest access at the network level to prevent reconnection. Verify this from a second device.
+A guest needs mouse access to change a display resolution or to add or remove a virtual display. The host identifies a guest by network address. Guests that share one address, for example behind the same router in Direct LAN mode, count as one guest for this rule.
+
+To revoke input, choose **Bediening uitzetten**. Closing that panel also revokes input but leaves the screen visible. **Stop sessie** ends the current session. A dropped connection can trigger a viewer retry. Quit the host and revoke guest access at the network level to prevent reconnection. Verify this from a second device.
 
 ## Reporting problems
 

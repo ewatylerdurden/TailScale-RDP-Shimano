@@ -96,6 +96,11 @@ final class PlatformInputSession: NSObject {
     private var lastClickPoint: CGPoint = .zero
     private var lastClickCount: Int64 = 1
     private let postEvent: (CGEvent) -> Void
+    // True while a focused password field holds secure event input. Tests replace the probe.
+    private let secureInput: () -> Bool
+
+    /// True while the local guest panel grants mouse access.
+    var mouseAllowed: Bool { allowMouse }
 
     init(display: CGDirectDisplayID) {
         self.display = display
@@ -104,15 +109,18 @@ final class PlatformInputSession: NSObject {
             $0.setIntegerValueField(.eventSourceUserData, value: PlatformInputSession.eventMarker)
             $0.post(tap: .cghidEventTap)
         }
+        secureInput = { IsSecureEventInputEnabled() }
         super.init()
         NotificationCenter.default.addObserver(self, selector: #selector(updateBounds),
             name: NSApplication.didChangeScreenParametersNotification, object: nil)
     }
 
-    init(bounds: CGRect, postEvent: @escaping (CGEvent) -> Void) {
+    init(bounds: CGRect, postEvent: @escaping (CGEvent) -> Void,
+         secureInput: @escaping () -> Bool = { IsSecureEventInputEnabled() }) {
         self.display = kCGNullDirectDisplay
         self.bounds = bounds
         self.postEvent = postEvent
+        self.secureInput = secureInput
         super.init()
     }
 
@@ -165,28 +173,36 @@ final class PlatformInputSession: NSObject {
 
     /// The session selects the display. Coordinates are normalized within its captured image.
     func handle(_ data: Data) {
-        guard !IsSecureEventInputEnabled() else {
-            releaseHeld()
-            return
-        }
-        handleDirect(data)
+        process(data, secure: secureInput())
     }
 
+    /// Skips the secure-input probe. Only tests and the upstream input daemon call this;
+    /// this build never starts the daemon, and its sessions hold no guest access.
     func handleDirect(_ data: Data) {
+        process(data, secure: false)
+    }
+
+    private func process(_ data: Data, secure: Bool) {
+        // The one place that decides whether guest keys count for this frame. A focused
+        // password field takes the keyboard away: held keys go up, key and text frames
+        // drop, and pointer frames carry no modifier flags. Held mouse buttons stay down
+        // so a drag survives and the guest can still click.
+        let keyboardPermitted = allowKeyboard && !secure
+        if secure { releaseKeys() }
         guard let first = data.first else { return }
         if first != 0x7B {
             guard let frame = BinaryInputFrame.decode(data) else { return }
             switch frame {
-            case .key: guard allowKeyboard else { return }
+            case .key: guard keyboardPermitted else { return }
             case .mouseMove, .mouseButton, .wheel: guard allowMouse else { return }
             }
-            handleBinary(frame)
+            handleBinary(frame, keyboardPermitted: keyboardPermitted)
             return
         }
         guard let message = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return }
         switch message["type"] as? String {
         case "pointer", "wheel", "magnify": guard allowMouse else { return }
-        case "key", "text": guard allowKeyboard else { return }
+        case "key", "text": guard keyboardPermitted else { return }
         default: return
         }
         switch message["type"] as? String {
@@ -259,7 +275,7 @@ final class PlatformInputSession: NSObject {
                 }
                 event.setIntegerValueField(.mouseEventClickState, value: Int64(message["clickCount"] as? Int ?? 1))
             }
-            event.flags = allowKeyboard ? flags(from: message) : []
+            event.flags = keyboardPermitted ? flags(from: message) : []
             postEvent(event)
 
         case "magnify":
@@ -285,7 +301,7 @@ final class PlatformInputSession: NSObject {
                   let event = CGEvent(scrollWheelEvent2Source: nil, units: .pixel, wheelCount: 2,
                                       wheel1: wheelDelta(dy), wheel2: wheelDelta(dx), wheel3: 0) else { return }
             event.location = point
-            event.flags = allowKeyboard ? flags(from: message) : []
+            event.flags = keyboardPermitted ? flags(from: message) : []
             postEvent(event)
 
         case "key":
@@ -314,7 +330,7 @@ final class PlatformInputSession: NSObject {
         }
     }
 
-    private func handleBinary(_ frame: BinaryInputFrame) {
+    private func handleBinary(_ frame: BinaryInputFrame, keyboardPermitted: Bool) {
         switch frame {
         case .mouseMove(let mods, let xRaw, let yRaw, let seq):
             if seq != 0 {
@@ -359,7 +375,7 @@ final class PlatformInputSession: NSObject {
                 deltaX: deltaX,
                 deltaY: deltaY
             ) else { return }
-            event.flags = allowKeyboard ? flags(fromBits: Int(mods)) : []
+            event.flags = keyboardPermitted ? flags(fromBits: Int(mods)) : []
             postEvent(event)
 
         case .mouseButton(let down, let mods, let buttonCode, let xRaw, let yRaw, let seq):
@@ -394,7 +410,7 @@ final class PlatformInputSession: NSObject {
             }
             guard let event = Self.makeMouseEvent(type: type, point: point, cgButtonNumber: buttonNumber) else { return }
             event.setIntegerValueField(.mouseEventClickState, value: lastClickCount)
-            event.flags = allowKeyboard ? flags(fromBits: Int(mods)) : []
+            event.flags = keyboardPermitted ? flags(fromBits: Int(mods)) : []
             postEvent(event)
 
         case .wheel(let mods, let isPixel, let hasCoords, let xRaw, let yRaw, let dx, let dy):
@@ -414,7 +430,7 @@ final class PlatformInputSession: NSObject {
             if let location {
                 event.location = location
             }
-            event.flags = allowKeyboard ? flags(fromBits: Int(mods)) : []
+            event.flags = keyboardPermitted ? flags(fromBits: Int(mods)) : []
             postEvent(event)
 
         case .key(let down, let mods, let isRepeat, let code):

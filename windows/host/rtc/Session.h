@@ -63,6 +63,8 @@ public:
     bool expired() const;
     void displayChanged();
     void sendMessage(const std::string& text);
+    // True while the local guest controls grant this session mouse access.
+    bool mouseAllowed() { return input_.mouseAllowed(); }
 
 private:
     static void onConnectedCb(void* ud);

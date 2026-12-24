@@ -171,6 +171,23 @@ final class MediaEngine {
         return sessions.values.contains { $0.viewer?.TailscaleIPs?.contains(address) == true }
     }
 
+    /// True when a viewer at this address owns a live session that has mouse access right now.
+    /// Direct sessions have no Tailscale node, so they match on the address the offer came from.
+    func hasMouseAccess(address: String?) -> Bool {
+        sessions.values.contains {
+            MediaEngine.grantsMouseAccess(mouseAllowed: $0.hasMouseAccess, peerAddress: $0.peerAddress,
+                                   tailscaleIPs: $0.viewer?.TailscaleIPs, to: address)
+        }
+    }
+
+    /// The match rule for one session, kept free of session state so tests can cover it.
+    /// A missing or empty address never matches.
+    static func grantsMouseAccess(mouseAllowed: Bool, peerAddress: String?,
+                                  tailscaleIPs: [String]?, to address: String?) -> Bool {
+        guard mouseAllowed, let address, !address.isEmpty else { return false }
+        return peerAddress == address || tailscaleIPs?.contains(address) == true
+    }
+
     func endDirectViewers() {
         var ids: [String] = []
         for (id, session) in sessions where session.direct { ids.append(id) }
@@ -203,6 +220,7 @@ final class MediaEngine {
             direct: direct
         )
         session.setPeerLabel(viewer?.DNSName ?? peerAddress ?? "Direct connection")
+        session.peerAddress = peerAddress
         session.didFinish = { [weak self] in Task { @MainActor in self?.close(sessionID: id) } }
         session.didCaptureStop = { [weak self] in self?.scheduleCaptureRestart() }
         session.didStart = { [weak self] in self?.lastSessionError = nil }
@@ -359,6 +377,10 @@ private final class ActiveSession {
     private let controls: PlatformInputSession
     private var guestPanel: GuestPanel?
     private var peerLabel = "Guest"
+    /// The address the offer came from. It identifies the guest on later requests.
+    var peerAddress: String?
+    /// True while the local guest panel grants this session mouse access.
+    var hasMouseAccess: Bool { controls.mouseAllowed }
 
     var didFinish: (() -> Void)?
     var didCaptureStop: (() -> Void)?

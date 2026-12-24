@@ -361,6 +361,22 @@ void testMouseButtonsAndXButtons() {
     CHECK(sink.events[1].mi.dwFlags == MOUSEEVENTF_XUP && sink.events[1].mi.mouseData == XBUTTON2);
 }
 
+void testMouseAllowedFollowsLocalAccess() {
+    RecordedSink sink;
+    Input input(RECT{0, 0, 1920, 1080}, &RecordedSink::callback, &sink);
+    CHECK(!input.mouseAllowed());
+    input.setAccess(true, false);
+    CHECK(input.mouseAllowed());
+    input.setAccess(false, true);
+    CHECK(!input.mouseAllowed());
+    input.setAccess(true, true);
+    CHECK(input.mouseAllowed());
+    input.disconnect();
+    CHECK(!input.mouseAllowed());
+    input.setAccess(true, true); // a disconnected input never regains access
+    CHECK(!input.mouseAllowed());
+}
+
 struct ScopedKeyboardLayout {
     HKL hkl = nullptr;
     bool loadedByUs = false;
@@ -680,6 +696,7 @@ int main(int argc, char** argv) {
     testScanCodeMapping();
     testHeldKeysRepeatReleaseAndMalformed();
     testMouseButtonsAndXButtons();
+    testMouseAllowedFollowsLocalAccess();
     testLayoutTranslationMatrix();
     if (argc > 1 && std::strcmp(argv[1], "--live") == 0) {
         testLiveSendInput();

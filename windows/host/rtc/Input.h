@@ -16,6 +16,7 @@ public:
     void receiveBinary(const uint8_t* data, size_t len);
     void release();
     void setAccess(bool mouse, bool keyboard);
+    bool mouseAllowed() { std::lock_guard lock(mutex_); return allowMouse_ && !disconnected_; }
     void disconnect();
 private:
     void sendInputs(UINT count, INPUT* events);

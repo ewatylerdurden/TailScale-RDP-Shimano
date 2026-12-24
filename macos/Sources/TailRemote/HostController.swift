@@ -227,6 +227,7 @@ final class HostController {
         case ("GET", "/api/clipboard"):
             return ["text": transfer.clipboardText()]
         case ("DELETE", let p) where p.hasPrefix("/api/displays/"):
+            try requireDisplayControl(req)
             let id = String(p.dropFirst("/api/displays/".count))
             guard displays.list().contains(where: { $0["isVirtual"] as? Bool == true && $0["id"] as? String == id }) else {
                 throw PlatformError("Virtual display not found.", status: 404)
@@ -536,8 +537,17 @@ final class HostController {
         return [:] as [String: String]
     }
 
+    /// View-only guests may read the displays but not change them. Allowed: the local user,
+    /// or a guest whose live session has mouse access right now. Anything else fails closed.
+    private func requireDisplayControl(_ req: HostRequest) throws {
+        guard req.local || media.hasMouseAccess(address: req.clientIP) else {
+            throw PlatformError("Mouse access is required to change displays.", status: 403)
+        }
+    }
+
     @inline(never)
     private func handleDisplaysPost(_ req: HostRequest) async throws -> Any {
+        try requireDisplayControl(req)
         let v = try JSONObject.decode(req.body)
         guard let width = JSONObject.int(v, "width"),
               let height = JSONObject.int(v, "height"),
@@ -554,6 +564,7 @@ final class HostController {
 
     @inline(never)
     private func handleDisplayModePost(_ req: HostRequest) async throws -> Any {
+        try requireDisplayControl(req)
         let path = req.path.split(separator: "/")
         guard path.count == 4, let id = displays.resolve(String(path[2])) else {
             throw PlatformError("This display is unavailable.", status: 404)
@@ -574,7 +585,8 @@ final class HostController {
     }
 
     func handle(_ req: HostRequest) async -> HostResponse {
-        if ["/api/clipboard", "/api/drop-target", "/api/update/install", "/api/update/check"].contains(req.path) {
+        // The upstream cases for these paths stay below to keep merges small. This gate makes them unreachable on purpose.
+        if ShimanoBuild.blockedRoutes.contains(req.path) {
             return .error("Unavailable in the Shimano guest host.", status: 403)
         }
         do {

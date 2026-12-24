@@ -65,6 +65,7 @@ const EN_DICT = {
   "conn.activeOtherTab": "This display is active in another tab.",
   "conn.noWebRTC": "This browser does not support WebRTC.",
   "conn.directionSwitched": "Control switched to the other desktop.",
+  "conn.hostEnded": "The host ended this session.",
   "conn.lost": "Connection lost.",
   "conn.reverseControl": "{name} is controlling this device. Switching will disconnect its remote desktop sessions with this device.",
   "conn.kept": "Existing connection kept.",

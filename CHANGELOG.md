@@ -1,5 +1,16 @@
 # Changelog
 
+## TailScale RDP Shimano · 21 December 2026
+
+Fixes from the code review of the guest controls.
+
+- **View only now covers displays.** A guest needs mouse access to change a display resolution or to add or remove a virtual display. A request from the host itself is always allowed. Other requests get `403`. As a result, a guest cannot add a virtual display before a session exists.
+- **Mac: a password field no longer blocks the guest's mouse.** While macOS secure input is on, the host drops guest keys and text only. Pointer input continues without modifier keys.
+- **Same labels on Windows and Mac.** The Mac guest panel now shows **Muis**, **Toetsenbord**, **Alleen kijken** or **Bediening uitzetten**, and **Stop sessie**.
+- **Windows: a second start opens the panel** when the running host is the same program. A different host still shows the warning.
+- The viewer text for a session that the host ended goes through the translation table. The language packs do not have this sentence yet, so it stays English.
+- Maintenance: the disabled upstream transfer routes on Windows sit behind `SHIMANO_ENABLE_UPSTREAM_TRANSFER_ROUTES`, which no build defines. The Mac bundle ID and blocked routes live in `ShimanoBuild`. The Windows guest buttons remove their window subclass on destroy.
+
 ## TailScale RDP Shimano · 16 December 2026
 
 Based on TailRemote v2.2.0. Added view-only defaults, separate local mouse and keyboard permissions, session stop controls, five browser palettes, a Windows portable build, macOS app packaging and an offline design gallery. Disabled clipboard and file transfers, Remote Unlock and upstream update installation in the guest builds.

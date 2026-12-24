@@ -180,6 +180,32 @@ void closeExistingTrayAndWait(DWORD timeoutMs) {
     }
 }
 
+// True only when the already-running host is this same executable. A different
+// executable (for example the original TailRemote) has no guest controls, and an
+// unknown one is treated the same way.
+bool existingHostIsThisExecutable(DWORD timeoutMs) {
+    // The tray window may not exist yet while the other host is still starting.
+    HWND existing = nullptr;
+    const ULONGLONG deadline = GetTickCount64() + timeoutMs;
+    while (!(existing = FindWindowW(L"TailRemoteHost", nullptr)) && GetTickCount64() < deadline) Sleep(100);
+    if (!existing) return false;
+    DWORD pid = 0;
+    GetWindowThreadProcessId(existing, &pid);
+    HANDLE proc = pid ? OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid) : nullptr;
+    if (!proc) return false;
+    std::wstring theirs(32768, L'\0'), ours(32768, L'\0');
+    DWORD theirLen = DWORD(theirs.size());
+    const bool queried = QueryFullProcessImageNameW(proc, 0, theirs.data(), &theirLen) != 0;
+    CloseHandle(proc);
+    // Read both paths the same way, so one file never has two spellings.
+    DWORD ourLen = DWORD(ours.size());
+    const bool known = QueryFullProcessImageNameW(GetCurrentProcess(), 0, ours.data(), &ourLen) != 0;
+    if (!queried || !known || !theirLen || !ourLen) return false;
+    theirs.resize(theirLen);
+    ours.resize(ourLen);
+    return _wcsicmp(theirs.c_str(), ours.c_str()) == 0;
+}
+
 HANDLE acquireTrayMutexWithHandoff(bool serviceMode, bool managedService, bool openPanelOnExisting) {
     HANDLE traySingle = CreateMutexW(nullptr, FALSE, L"Local\\TailRemote.Tray");
     if (!traySingle) return nullptr;
@@ -371,6 +397,11 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR args, int show) {
         hostSingle = CreateMutexW(nullptr, FALSE, L"Local\\TailRemote.Host");
         if (!hostSingle) return 1;
         if (GetLastError() == ERROR_ALREADY_EXISTS) {
+            if (existingHostIsThisExecutable(2000)) {
+                CloseHandle(hostSingle);
+                if (arg != L"--tray") panel();
+                return 0;
+            }
             MessageBoxW(nullptr, L"Er draait al een host. Deze versie is niet gestart.", L"TailScale RDP Shimano", MB_ICONWARNING);
             CloseHandle(hostSingle);
             return 0;
